@@ -1269,6 +1269,27 @@ initMatches();
     clearTimeout(d._t); d._t = setTimeout(function () { d.style.display = 'none'; }, 2200);
   }
 
+  /* iPhone/iPad: افتح رابط البث خارج التطبيق ليستخدم Safari ومشغله الأصلي */
+  var isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  window.SiragOpenStream = function (url, title, isVod) {
+    if (!url || !/^https?:\/\//i.test(url)) {
+      msg('رابط البث غير صالح أو غير متوفر');
+      return;
+    }
+    var N = window.SiragNative;
+    if (N && isVod && N.playVod) { N.playVod(url, title || ''); return; }
+    if (N && N.play) { N.play(url, title || ''); return; }
+    if (isAppleMobile) {
+      /* window.open يُستدعى مباشرةً من نقرة المستخدم حتى لا يمنعه حاجب النوافذ */
+      var opened = window.open(url, '_blank');
+      if (!opened) window.location.href = url;
+      return;
+    }
+    openPlayer(url, title || '');
+  };
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-stream], a[href^="go:"]');
     if (!a) return;
@@ -1280,10 +1301,7 @@ initMatches();
     var rawTitle = a.getAttribute('data-title') || '';
     var title = rawTitle;
     try { title = decodeURIComponent(rawTitle); } catch (err) {}
-    var N = window.SiragNative;
-    if (N && a.hasAttribute('data-vod') && N.playVod) N.playVod(url, title);
-    else if (N && N.play) N.play(url, title);
-    else openPlayer(url, title);
+    window.SiragOpenStream(url, title, a.hasAttribute('data-vod'));
   }, true);
 })();
 </script>
@@ -1356,6 +1374,10 @@ initMatches();
     busy = false; render();
   }
   function playUrl(url, title) {
+    if (window.SiragOpenStream) {
+      window.SiragOpenStream(url, title, true);
+      return;
+    }
     var a = document.createElement('a'); a.href = '#'; a.style.display = 'none';
     a.setAttribute('data-vod', '1'); a.setAttribute('data-stream', enc(url)); a.setAttribute('data-title', enc(title)); document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
   }
