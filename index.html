@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1320">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SIRAG TV">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>SIRAG TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;900&family=Chakra+Petch:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg-main:#080d16;--bg-header:linear-gradient(180deg,#0e1726 0%,#080d16 100%);--bg-card:#0b1320;--text-main:#fff;--text-sub:#cbd5e1;--border-purple:rgba(168,85,247,.25);--sidebar-bg:#0b1320}
+body.light-mode{--bg-main:#f1f5f9;--bg-header:linear-gradient(180deg,#fff 0%,#f1f5f9 100%);--bg-card:#fff;--text-main:#0f172a;--text-sub:#475569;--border-purple:rgba(168,85,247,.4);--sidebar-bg:#fff}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Tajawal',sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg-main);color:var(--text-main);width:100%;min-height:100%;overflow-x:hidden;transition:background .3s ease,color .3s ease}
+
+/* ===== Admin Banner & Maintenance ===== */
+.admin-banner{display:none;background:linear-gradient(90deg,#7e22ce,#a855f7);color:#fff;text-align:center;padding:8px 14px;font-size:.82rem;font-weight:800;box-shadow:0 4px 14px rgba(168,85,247,.35)}
+.admin-banner.active{display:block}
+.maintenance-screen{display:none;position:fixed;inset:0;z-index:25000;background:#080d16;color:#fff;align-items:center;justify-content:center;padding:24px;text-align:center}
+.maintenance-screen.active{display:flex}
+.maintenance-box{max-width:340px;background:#0e1726;border:1px solid rgba(168,85,247,.45);border-radius:20px;padding:24px 18px}
+
+/* ===== Lock Screen (شاشة قفل الاشتراك) ===== */
+.lock-screen{position:fixed;inset:0;z-index:20000;background:radial-gradient(circle at 50% 15%,rgba(168,85,247,.22) 0%,#080d16 70%);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .3s ease,transform .3s ease}
+.lock-screen.unlocked{opacity:0;pointer-events:none;transform:scale(1.03)}
+.lock-card{width:100%;max-width:355px;background:linear-gradient(160deg,#0e1726 0%,#080d16 100%);border:1px solid rgba(168,85,247,.45);border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 18px 45px rgba(0,0,0,.65),0 0 28px rgba(168,85,247,.18)}
+.lock-logo{height:48px;width:auto;object-fit:contain;margin:0 auto 10px;display:block;filter:drop-shadow(0 0 12px rgba(168,85,247,.8))}
+.lock-title{font-size:1.12rem;font-weight:900;color:#fff;margin-bottom:5px;text-shadow:0 0 10px rgba(168,85,247,.6)}
+.lock-desc{font-size:.78rem;color:#cbd5e1;line-height:1.55;margin-bottom:12px}
+.lock-meta-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.lock-badge{display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(168,85,247,.16);border:1px solid rgba(168,85,247,.35);color:#d8b4fe;font-size:.72rem;font-weight:800}
+.lock-price{display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.45);color:#fde68a;font-size:.74rem;font-weight:900}
+.lock-cta-box{margin-bottom:12px;padding:10px 12px;border-radius:14px;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.25);font-size:.78rem;color:#e2e8f0;line-height:1.5}
+.click-here-btn{display:inline-block;margin-top:4px;padding:6px 14px;border-radius:10px;background:rgba(168,85,247,.22);border:1px solid rgba(216,180,254,.5);color:#f3e8ff;font-size:.8rem;font-weight:900;cursor:pointer;transition:all .2s ease}
+.click-here-btn:active{transform:scale(.96);background:rgba(168,85,247,.35)}
+.lock-input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(168,85,247,.45);background:#060a12;color:#fff;font-size:.92rem;font-weight:800;text-align:center;letter-spacing:.4px;outline:none;margin-bottom:10px;transition:border-color .2s ease,box-shadow .2s ease}
+.lock-input:focus{border-color:#c084fc;box-shadow:0 0 14px rgba(168,85,247,.35)}
+.lock-btn{width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#a855f7 0%,#7e22ce 100%);color:#fff;font-size:.95rem;font-weight:900;cursor:pointer;box-shadow:0 0 18px rgba(168,85,247,.45);transition:transform .18s ease}
+.lock-btn:active{transform:scale(.97)}
+.lock-msg{margin-top:10px;min-height:18px;font-size:.78rem;font-weight:800;line-height:1.4}
+.lock-msg.err{color:#fca5a5}
+.lock-msg.ok{color:#86efac}
+
+/* ===== Contact Accounts Modal (نافذة الواتساب والإنستغرام للاشتراك) ===== */
+.contact-modal{position:fixed;inset:0;background:rgba(8,13,22,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:20020;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.contact-modal.active{opacity:1;pointer-events:auto}
+.contact-box{width:100%;max-width:340px;background:linear-gradient(155deg,#0e1726 0%,#080d16 100%);border:1px solid rgba(168,85,247,.5);border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 18px 42px rgba(0,0,0,.75);transform:scale(.92);transition:transform .25s cubic-bezier(.175,.885,.32,1.275)}
+.contact-modal.active .contact-box{transform:scale(1)}
+.contact-title{font-size:1.08rem;font-weight:900;color:#c084fc;margin-bottom:6px}
+.contact-sub{font-size:.8rem;color:#cbd5e1;margin-bottom:14px;line-height:1.5}
+.contact-links{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.contact-link-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:12px;text-decoration:none;font-size:.88rem;font-weight:900;transition:transform .18s ease}
+.contact-link-btn:active{transform:scale(.97)}
+.contact-link-btn.wa{background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.5);color:#86efac}
+.contact-link-btn.ig{background:rgba(168,85,247,.16);border:1px solid rgba(168,85,247,.5);color:#e9d5ff}
+
+/* ===== Account Modal (نافذة الحسابات) ===== */
+.account-modal{position:fixed;inset:0;background:rgba(8,13,22,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:20010;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .28s ease}
+.account-modal.active{opacity:1;pointer-events:auto}
+.account-box{width:100%;max-width:350px;background:linear-gradient(155deg,#0e1726 0%,#080d16 100%);border:1px solid rgba(168,85,247,.45);border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.7);transform:scale(.92);transition:transform .28s cubic-bezier(.175,.885,.32,1.275)}
+.account-modal.active .account-box{transform:scale(1)}
+.account-title{font-size:1.08rem;font-weight:900;color:#c084fc;margin-bottom:6px}
+.account-sub{font-size:.78rem;color:#cbd5e1;margin-bottom:14px;line-height:1.5}
+.account-info-box{background:rgba(168,85,247,.09);border:1px solid rgba(168,85,247,.28);border-radius:14px;padding:12px;margin-bottom:14px;text-align:right;font-size:.8rem;line-height:1.7}
+.account-info-row{display:flex;justify-content:space-between;gap:8px}
+.account-info-label{color:#cbd5e1;font-weight:700}
+.account-info-val{color:#fff;font-weight:900}
+.account-actions{display:flex;gap:10px;margin-top:8px}
+.acc-btn{flex:1;padding:10px;border-radius:12px;border:none;font-size:.85rem;font-weight:800;cursor:pointer;transition:transform .18s ease}
+.acc-btn:active{transform:scale(.96)}
+.acc-btn.save{background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff}
+.acc-btn.close{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cbd5e1}
+.acc-btn.danger{width:100%;margin-top:10px;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.45);color:#fca5a5}
+
+/* ===== Sidebar ===== */
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:10001;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.sidebar-overlay.active{opacity:1;pointer-events:auto}
+.sidebar-drawer{position:fixed;top:0;left:-280px;width:280px;height:100%;background:var(--sidebar-bg);border-right:1px solid var(--border-purple);z-index:10002;transition:left .3s cubic-bezier(.175,.885,.32,1.275);display:flex;flex-direction:column;box-shadow:5px 0 25px rgba(0,0,0,.5);padding:20px}
+.sidebar-drawer.active{left:0}
+.sidebar-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid var(--border-purple);margin-bottom:20px}
+.sidebar-title{font-size:1.1rem;font-weight:900;color:#a855f7}
+.close-sidebar-btn{background:transparent;border:none;color:var(--text-main);font-size:1.5rem;cursor:pointer;padding:4px 8px}
+.sidebar-menu{display:flex;flex-direction:column;gap:12px}
+.sidebar-item{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(168,85,247,.08);border:1px solid var(--border-purple);border-radius:12px;color:var(--text-main);font-weight:700;font-size:.9rem;cursor:pointer;text-decoration:none;transition:all .2s ease}
+.sidebar-item:active{transform:scale(.97);background:rgba(168,85,247,.2)}
+.sidebar-item-left{display:flex;align-items:center;gap:10px}
+.sidebar-item svg{width:20px;height:20px;fill:#c084fc}
+.switch{position:relative;display:inline-block;width:44px;height:24px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background-color:#334155;transition:.3s;border-radius:24px}
+.slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background-color:#fff;transition:.3s;border-radius:50%}
+input:checked+.slider{background-color:#a855f7}
+input:checked+.slider:before{transform:translateX(20px)}
+
+/* ===== Header ===== */
+header{position:relative;background:var(--bg-header);padding:12px 16px;min-height:72px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border-purple);overflow:hidden}
+.menu-top-btn{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:20;background:rgba(168,85,247,.10);border:1px solid rgba(168,85,247,.35);border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 12px rgba(168,85,247,.18);transition:.25s ease}
+.menu-top-btn:active{transform:translateY(-50%) scale(.9);background:rgba(168,85,247,.25)}
+.menu-top-btn svg{width:22px;height:22px;fill:#c084fc}
+.developer-top{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:20}
+.developer-top a{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:rgba(168,85,247,.10);border:1px solid rgba(168,85,247,.35);box-shadow:0 0 12px rgba(168,85,247,.18);transition:.25s ease}
+.developer-top a:active{transform:scale(.90);background:rgba(168,85,247,.22);box-shadow:0 0 20px rgba(168,85,247,.5)}
+.developer-top svg{width:21px;height:21px;fill:#c084fc;filter:drop-shadow(0 0 5px rgba(168,85,247,.8))}
+.sirag-logo-wrapper{display:flex;align-items:center;justify-content:center}
+.sirag-app-logo{height:48px;width:auto;object-fit:contain;filter:drop-shadow(0 0 12px rgba(168,85,247,.9)) drop-shadow(0 0 22px rgba(168,85,247,.6))}
+
+/* ===== Elegant Category Switcher (رياضة / أفلام) ===== */
+.cat-switcher-wrap{padding:12px 16px 4px;display:flex;justify-content:center}
+.cat-switcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;padding:5px;border-radius:16px;background:rgba(11,19,32,.85);border:1px solid rgba(168,85,247,.28);box-shadow:inset 0 0 14px rgba(168,85,247,.08),0 6px 20px rgba(0,0,0,.35)}
+body.light-mode .cat-switcher{background:rgba(255,255,255,.92);border-color:rgba(168,85,247,.35);box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.cat-btn{padding:9px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--text-sub);font-size:.9rem;font-weight:900;cursor:pointer;transition:all .25s cubic-bezier(.22,1,.36,1);display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:.2px}
+.cat-btn:hover{color:var(--text-main);background:rgba(168,85,247,.08)}
+.cat-btn.active{background:linear-gradient(135deg,#a855f7 0%,#7e22ce 100%);border-color:rgba(216,180,254,.65);color:#fff;box-shadow:0 0 18px rgba(168,85,247,.5),0 4px 12px rgba(126,34,206,.4);transform:translateY(-1px)}
+.cat-btn:active{transform:scale(.97)}
+
+/* ===== Shared Grid Layout (شبكة متناسقة ومكبرة للرياضة والأفلام) ===== */
+.movies-view{display:none;padding:16px 16px 14px}
+.movies-view.active{display:block}
+.movies-sub-section+.movies-sub-section{margin-top:18px;padding-top:16px;border-top:1px solid rgba(168,85,247,.15)}
+.movies-grid,.sports-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.movies-grid .channel-card,.sports-grid .channel-card{width:100%;border-radius:16px;border-color:rgba(168,85,247,.32);box-shadow:0 6px 18px rgba(0,0,0,.32)}
+.movies-grid .channel-img,.sports-grid .channel-img{height:106px}
+.movies-grid .channel-name,.sports-grid .channel-name{font-size:.84rem;font-weight:800;padding:10px 6px}
+
+/* ===== Notification modal ===== */
+.notification-permission-modal{position:fixed;inset:0;background:rgba(8,13,22,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.notification-permission-modal.active{opacity:1;pointer-events:auto}
+.notification-box{width:100%;max-width:320px;background:linear-gradient(135deg,#0b1320,#161b26);border:1px solid rgba(168,85,247,.4);border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 10px 30px rgba(168,85,247,.25);transform:scale(.9);transition:transform .3s cubic-bezier(.175,.885,.32,1.275)}
+.notification-permission-modal.active .notification-box{transform:scale(1)}
+.notification-icon{width:55px;height:55px;margin:0 auto 14px;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.4);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px rgba(168,85,247,.3)}
+.notification-icon svg{width:28px;height:28px;fill:#c084fc}
+.notification-title{font-size:1.1rem;font-weight:900;color:#fff;margin-bottom:8px;text-shadow:0 0 8px rgba(168,85,247,.6)}
+.notification-desc{font-size:.82rem;color:#cbd5e1;line-height:1.5;margin-bottom:20px}
+.notification-buttons{display:flex;gap:10px}
+.notif-btn{flex:1;padding:10px;border-radius:12px;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s ease;border:none}
+.notif-btn.allow{background:#a855f7;color:#fff;box-shadow:0 0 12px rgba(168,85,247,.5)}
+.notif-btn.allow:active{transform:scale(.95);background:#9333ea}
+.notif-btn.deny{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#cbd5e1}
+.notif-btn.deny:active{transform:scale(.95);background:rgba(255,255,255,.15)}
+
+/* ===== Pull to refresh ===== */
+.pull-to-refresh-indicator{position:fixed;top:-50px;left:50%;transform:translateX(-50%);width:38px;height:38px;background:rgba(168,85,247,.2);border:1px solid rgba(168,85,247,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:9999;transition:top .3s cubic-bezier(.175,.885,.32,1.275);box-shadow:0 0 15px rgba(168,85,247,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.pull-to-refresh-indicator svg{width:20px;height:20px;fill:#c084fc;animation:ptrRotate 1s linear infinite;display:none}
+.pull-to-refresh-indicator.refreshing svg{display:block}
+@keyframes ptrRotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* ===== Matches slider ===== */
+.player-wrapper{position:relative;width:100%;aspect-ratio:16/9;background:var(--bg-main);overflow:hidden}
+.matches-slider-container{position:absolute;inset:0;width:100%;height:100%;z-index:2;background:var(--bg-main);overflow:hidden;touch-action:pan-y}
+.matches-track{display:flex;width:100%;height:100%;direction:ltr;transition:transform .45s cubic-bezier(.22,1,.36,1);will-change:transform}
+.match-card{flex:0 0 100%;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 18px;position:relative;direction:rtl;overflow:hidden;background:var(--bg-card);text-decoration:none;cursor:pointer}
+.match-bg-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.75;filter:contrast(1.15) brightness(1.05);z-index:1;pointer-events:none}
+.match-bg-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,32,.45) 0%,rgba(11,19,32,.75) 100%);z-index:2;pointer-events:none}
+.match-league{font-size:.78rem;color:#c084fc;font-weight:900;margin-bottom:4px;text-align:center;position:relative;z-index:4;text-shadow:0 0 10px rgba(168,85,247,.9),0 2px 4px rgba(0,0,0,.8)}
+.interactive-match-box{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;z-index:4;padding:2px 0}
+.match-event-title{font-size:1.1rem;font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.9),0 0 12px rgba(168,85,247,.8);margin:6px 0;display:flex;align-items:center;justify-content:center;gap:10px}
+.team-logo-inline{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 0 5px rgba(255,255,255,.4))}
+.match-info{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:4px;position:relative;z-index:4}
+.match-time,.match-channel{font-size:.68rem;font-weight:800;color:#f3e8ff;padding:2px 8px;border-radius:6px;background:rgba(147,51,234,.3);border:1px solid rgba(168,85,247,.4);backdrop-filter:blur(4px);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.pro-countdown-wrapper{margin-top:8px;position:relative;z-index:4;display:flex;align-items:center;justify-content:center}
+.pro-countdown-box{display:flex;align-items:center;gap:5px;direction:ltr;background:rgba(8,13,22,.65);padding:5px 12px;border-radius:12px;border:1px solid rgba(168,85,247,.4);box-shadow:0 0 15px rgba(168,85,247,.25),inset 0 0 10px rgba(168,85,247,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.countdown-unit{display:flex;flex-direction:column;align-items:center}
+.countdown-num{font-family:'Chakra Petch','Tajawal',sans-serif;font-size:.95rem;font-weight:700;background:linear-gradient(180deg,#fff 0%,#d8b4fe 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.5px;text-shadow:0 0 8px rgba(168,85,247,.6);min-width:20px;text-align:center}
+.countdown-label{font-size:.52rem;font-weight:700;color:#a855f7;margin-top:-2px}
+.countdown-colon{font-family:'Chakra Petch',sans-serif;font-size:.9rem;font-weight:700;color:#c084fc;animation:colonBlink 1s infinite;margin-top:-6px}
+@keyframes colonBlink{0%,100%{opacity:1}50%{opacity:.2}}
+.live-status-badge{display:none;align-items:center;gap:6px;padding:4px 14px;border-radius:20px;background:rgba(220,38,38,.25);border:1px solid rgba(239,68,68,.7);color:#fca5a5;font-size:.75rem;font-weight:900;box-shadow:0 0 15px rgba(239,68,68,.4);animation:livePulse 1.5s infinite alternate}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444;animation:dotFlash .8s infinite alternate}
+.ended-status-badge{display:none;align-items:center;gap:6px;padding:4px 12px;border-radius:12px;background:rgba(51,65,85,.4);border:1px solid rgba(148,163,184,.3);color:#94a3b8;font-size:.72rem;font-weight:800}
+.match-card.is-live .pro-countdown-box,.match-card.is-ended .pro-countdown-box{display:none}
+.match-card.is-live .live-status-badge,.match-card.is-ended .ended-status-badge{display:flex}
+@keyframes livePulse{0%{box-shadow:0 0 8px rgba(239,68,68,.3)}100%{box-shadow:0 0 20px rgba(239,68,68,.8)}}
+@keyframes dotFlash{0%{opacity:.3;transform:scale(.8)}100%{opacity:1;transform:scale(1.2)}}
+.no-matches-screen{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;background:radial-gradient(circle,rgba(168,85,247,.12) 0%,rgba(8,13,22,.95) 100%);text-align:center;padding:20px;border-radius:16px;border:1px solid rgba(168,85,247,.2);box-shadow:inset 0 0 30px rgba(168,85,247,.08)}
+.no-matches-icon{width:50px;height:50px;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.35);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:10px;box-shadow:0 0 20px rgba(168,85,247,.25)}
+.no-matches-icon svg{width:26px;height:26px;fill:#c084fc}
+.no-matches-title{font-size:1.15rem;font-weight:900;color:#fff;text-shadow:0 0 12px rgba(168,85,247,.7);margin-bottom:4px}
+.no-matches-sub{font-size:.78rem;color:#cbd5e1;font-weight:700}
+.slider-dots{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);z-index:10;display:flex;direction:ltr;align-items:center;gap:7px;padding:5px 9px;border-radius:20px;background:rgba(5,9,16,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(168,85,247,.15)}
+.slider-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);transition:all .3s ease}
+.slider-dot.active{width:18px;border-radius:10px;background:#a855f7;box-shadow:0 0 8px rgba(168,85,247,.8)}
+.slider-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:12;width:36px;height:36px;border-radius:12px;border:1px solid rgba(168,85,247,.35);background:rgba(8,13,22,.72);color:#c084fc;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;opacity:.85;transition:transform .2s ease,background .2s ease,box-shadow .2s ease;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 12px rgba(168,85,247,.15);cursor:pointer}
+.slider-arrow:active{transform:translateY(-50%) scale(.88);background:rgba(168,85,247,.25);box-shadow:0 0 20px rgba(168,85,247,.45);opacity:1}
+.slider-arrow.prev{left:10px}
+.slider-arrow.next{right:10px}
+
+/* ===== Day tabs / score / skeleton ===== */
+.day-tabs{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:10px 16px 8px;background:transparent;border:none;box-shadow:none}
+.day-tab{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 18px;border-radius:999px;border:1px solid rgba(168,85,247,.28);background:rgba(11,19,32,.75);color:var(--text-main);font-size:.83rem;font-weight:800;cursor:pointer;transition:all .24s cubic-bezier(.22,1,.36,1)}
+body.light-mode .day-tab{background:rgba(255,255,255,.85)}
+.day-tab span{font-family:'Chakra Petch','Tajawal',sans-serif;font-size:.76rem;opacity:.9}
+.day-tab.active{background:linear-gradient(135deg,#a855f7 0%,#7e22ce 100%);border-color:rgba(216,180,254,.65);color:#fff;box-shadow:0 0 16px rgba(168,85,247,.55),0 3px 10px rgba(126,34,206,.45);transform:translateY(-1px)}
+.day-tab:active{transform:scale(.95)}
+.sync-note{width:100%;text-align:center;font-size:.66rem;color:#f59e0b;font-weight:700;margin-top:2px}
+.match-score{font-family:'Chakra Petch','Tajawal',sans-serif;font-size:1.05rem;font-weight:700;color:#fff;padding:2px 10px;border-radius:8px;background:rgba(168,85,247,.35);border:1px solid rgba(168,85,247,.6);letter-spacing:1px}
+.match-score{text-align:center}
+.score-min{display:block;font-size:.6rem;font-weight:800;color:#cbd5e1;letter-spacing:0;line-height:1.2;margin-top:1px}
+.score-min.live{color:#fca5a5}
+.match-event-title{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-content:initial;gap:8px;width:100%;font-size:1rem}
+.team{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.team span{line-height:1.25;overflow-wrap:anywhere}
+.team-logo-inline{width:30px;height:30px}
+.vs{white-space:nowrap}
+.match-score{white-space:nowrap;direction:rtl;unicode-bidi:isolate;padding:4px 12px;min-width:62px;font-size:1.15rem;line-height:1.1}
+.score-min{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.sk-wrap{display:none;width:100%;margin-top:6px}
+.sk{height:12px;border-radius:8px;margin:7px auto;background:linear-gradient(90deg,rgba(168,85,247,.08),rgba(168,85,247,.3),rgba(168,85,247,.08));background-size:200% 100%;animation:skShine 1.2s linear infinite}
+@keyframes skShine{from{background-position:200% 0}to{background-position:-200% 0}}
+
+/* ===== Channels ===== */
+.channels-section{padding:14px 16px 8px}
+.channels-section+.channels-section{margin-top:8px;padding-top:18px;border-top:1px solid rgba(168,85,247,.15)}
+/* عنوان فرع القنوات: أبيض يتدرج للبنفسجي بحركة لمعان مستمرة */
+.section-title{display:block;width:fit-content;max-width:100%;font-size:1.15rem;font-weight:900;margin-bottom:14px;color:#fff;
+  background:linear-gradient(90deg,#fff 0%,#fff 30%,#d8b4fe 48%,#a855f7 62%,#d8b4fe 76%,#fff 92%,#fff 100%);background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:titleFlow 4.5s linear infinite;filter:drop-shadow(0 0 8px rgba(168,85,247,.55))}
+body.light-mode .section-title{background-image:linear-gradient(90deg,#3b0764 0%,#3b0764 30%,#7e22ce 48%,#c084fc 62%,#7e22ce 76%,#3b0764 92%,#3b0764 100%);filter:drop-shadow(0 0 6px rgba(124,58,237,.25))}
+@keyframes titleFlow{from{background-position:0% center}to{background-position:200% center}}
+@media (prefers-reduced-motion:reduce){.section-title{animation:none}}
+.channel-card{width:120px;background:rgba(22,27,38,.8);border:1px solid rgba(168,85,247,.25);border-radius:14px;overflow:hidden;text-align:center;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#fff;flex-shrink:0;position:relative}
+.channel-card:active{transform:scale(.95);border-color:#a855f7;box-shadow:0 0 15px rgba(168,85,247,.5)}
+.channel-img{width:100%;height:90px;object-fit:cover;display:block;background:#130b25}
+.channel-name{font-size:.78rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;padding:8px 4px;background:rgba(11,19,32,.95)}
+/* ===== تفاعل بطاقات القنوات: دخول متتابع + ضغط نابض + لمعان + موجة لمس ===== */
+.channel-card{-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.34,1.56,.64,1),border-color .25s ease,box-shadow .25s ease;animation:cardIn .55s cubic-bezier(.22,1,.36,1) backwards}
+.channel-card:nth-child(2){animation-delay:0.06s}.channel-card:nth-child(3){animation-delay:0.12s}.channel-card:nth-child(4){animation-delay:0.18s}.channel-card:nth-child(5){animation-delay:0.24s}.channel-card:nth-child(6){animation-delay:0.30s}.channel-card:nth-child(7){animation-delay:0.36s}.channel-card:nth-child(8){animation-delay:0.42s}.channel-card:nth-child(9){animation-delay:0.48s}
+.channel-img{transition:transform .5s cubic-bezier(.22,1,.36,1),filter .3s ease}
+.channel-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.3) 50%,transparent 62%);transform:translateX(-130%);pointer-events:none;z-index:2}
+.channel-card.tapped::after{animation:cardSweep .7s ease-out}
+.channel-card:active{transform:scale(.95);border-color:#c084fc;box-shadow:0 0 0 1px rgba(192,132,252,.55),0 0 22px rgba(168,85,247,.55)}
+.channel-card:active .channel-img{transform:scale(1.08);filter:brightness(1.12) saturate(1.1)}
+.channel-card .ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:3;background:radial-gradient(circle,rgba(255,255,255,.5),rgba(168,85,247,.35) 45%,transparent 70%);transform:scale(0);animation:cardRip .65s ease-out forwards}
+@media (hover:hover){.channel-card:hover{transform:translateY(-4px);border-color:#a855f7;box-shadow:0 10px 24px rgba(168,85,247,.35)}.channel-card:hover .channel-img{transform:scale(1.05)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes cardSweep{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
+@keyframes cardRip{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.channel-card,.channel-img{animation:none;transition:none}.channel-card::after,.channel-card .ripple{display:none}}
+
+/* ===== Footer ===== */
+footer{padding:22px 16px 32px;display:flex;flex-direction:column;align-items:center;gap:12px;border-top:1px solid rgba(168,85,247,.15);margin-top:12px}
+.developer-title{font-size:1rem;font-weight:700;color:#a855f7;text-shadow:0 0 8px rgba(168,85,247,.7)}
+.developer-link{display:flex;align-items:center;gap:8px;text-decoration:none;padding:10px 20px;border-radius:12px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.4);color:var(--text-main);font-size:.88rem;font-weight:700;transition:all .25s ease;box-shadow:0 0 10px rgba(168,85,247,.2);cursor:pointer}
+.developer-link:active{transform:scale(.95);background:rgba(168,85,247,.25)}
+.developer-link svg{width:22px;height:22px;fill:#a855f7;filter:drop-shadow(0 0 4px rgba(168,85,247,.8))}
+
+@media(max-width:480px){
+.movies-grid,.sports-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.movies-grid .channel-img,.sports-grid .channel-img{height:112px}
+}
+@media(max-width:360px){
+.channels-section{padding-left:10px;padding-right:10px}
+.channel-card{width:105px}
+.channel-img{height:75px}
+.channel-name{font-size:.7rem}
+.movies-grid .channel-img,.sports-grid .channel-img{height:96px}
+.movies-grid .channel-name,.sports-grid .channel-name{font-size:.78rem}
+.sirag-app-logo{height:40px}
+}
+</style>
+</head>
+<body>
+
+<!-- شاشة الصيانة عند تفعيلها من لوحة الأدمن -->
+<div class="maintenance-screen" id="maintenanceScreen">
+  <div class="maintenance-box">
+    <img src="https://up6.cc/2026/10/179162030243981.png" alt="SIRAG TV" class="lock-logo">
+    <div class="lock-title">🛠️ التطبيق قيد التحديث والصيانة</div>
+    <div class="lock-desc">نعمل حالياً على تحسين السيرفرات والقنوات. سنعود للعمل قريباً!</div>
+  </div>
+</div>
+
+<!-- شاشة قفل الاشتراك -->
+<div class="lock-screen unlocked" id="subLockScreen">
+  <div class="lock-card">
+    <img src="https://up6.cc/2026/10/179162030243981.png" alt="SIRAG TV Logo" class="lock-logo">
+    <div class="lock-meta-row">
+      <div class="lock-badge" id="lockDurationBadge">⏳ شهر واحد (30 يوم)</div>
+      <div class="lock-price" id="lockPriceBadge">💰 سعر الاشتراك: 1,000 دينار</div>
+    </div>
+    <div class="lock-title">🔐 تفعيل الدخول إلى التطبيق</div>
+    <div class="lock-desc">أدخل كود الاشتراك الخاص بك لفتح المباريات والقنوات.</div>
+    <div class="lock-cta-box">
+      للحصول على كود الاشتراك:
+      <div><button type="button" id="openSubContactBtn" class="click-here-btn">اضغط هنا</button></div>
+    </div>
+    <input type="text" id="accNameLockInput" class="lock-input" placeholder="اسم الحساب أو المعرف (اختياري)" autocomplete="off">
+    <input type="text" id="subCodeInput" class="lock-input" placeholder="أدخل كود الاشتراك هنا" autocomplete="off">
+    <button type="button" id="subUnlockBtn" class="lock-btn">دخول وتفعيل</button>
+    <div id="subLockMsg" class="lock-msg"></div>
+  </div>
+</div>
+
+<!-- نافذة حسابات الواتساب والإنستغرام للاشتراك -->
+<div class="contact-modal" id="subContactModal">
+  <div class="contact-box">
+    <div class="contact-title" id="contactModalTitle">💳 الاشتراك الشهري — 1,000 دينار</div>
+    <div class="contact-sub">تواصل معي مباشرة عبر الواتساب أو الإنستغرام للحصول على كود الاشتراك:</div>
+    <div class="contact-links">
+      <a id="waContactLink" href="https://wa.me/9647738242046" target="_blank" class="contact-link-btn wa">💬 واتساب مباشر</a>
+      <a href="https://www.instagram.com/v__rh?stkn=bHpxb3VmZnA4bHJ3" target="_blank" class="contact-link-btn ig">📸 إنستغرام (@v__rh)</a>
+    </div>
+    <button type="button" id="closeSubContactBtn" class="acc-btn close" style="width:100%">إغلاق</button>
+  </div>
+</div>
+
+<!-- نافذة الحسابات -->
+<div class="account-modal" id="accountModal">
+  <div class="account-box">
+    <div class="account-title">👤 إدارة الحساب والاشتراك</div>
+    <div class="account-sub" id="accModalSub">سعر الاشتراك الشهري: 1,000 دينار لمدة شهر واحد (30 يوماً).</div>
+    <div class="account-info-box">
+      <div class="account-info-row"><span class="account-info-label">الحساب:</span><span class="account-info-val" id="accDispName">غير مسجل</span></div>
+      <div class="account-info-row"><span class="account-info-label">الكود المفعل:</span><span class="account-info-val" id="accDispCode">—</span></div>
+      <div class="account-info-row"><span class="account-info-label">المدة المتبقية:</span><span class="account-info-val" id="accDispLeft">مفتوح</span></div>
+      <div class="account-info-row"><span class="account-info-label">سعر الاشتراك:</span><span class="account-info-val" id="accDispPrice">1,000 دينار</span></div>
+      <div class="account-info-row"><span class="account-info-label">تاريخ الانتهاء:</span><span class="account-info-val" id="accDispExp">—</span></div>
+    </div>
+    <input type="text" id="accNameEditInput" class="lock-input" placeholder="تعديل اسم الحساب">
+    <div class="account-actions">
+      <button type="button" id="accSaveBtn" class="acc-btn save">حفظ الحساب</button>
+      <button type="button" id="accCloseBtn" class="acc-btn close">إغلاق</button>
+    </div>
+    <button type="button" id="accLogoutBtn" class="acc-btn danger">تسجيل خروج / قفل التطبيق</button>
+  </div>
+</div>
+
+<!-- أيقونة الإنستغرام (معرّفة مرة واحدة) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ig" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"></path></symbol></svg>
+
+<!-- القائمة الجانبية -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar-drawer" id="sidebarDrawer">
+  <div class="sidebar-header">
+    <div class="sidebar-title">⚙️ الإعدادات</div>
+    <button class="close-sidebar-btn" id="closeSidebar">✕</button>
+  </div>
+  <div class="sidebar-menu">
+    <div class="sidebar-item" id="btnOpenAccount">
+      <div class="sidebar-item-left">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg>
+        <span>الحسابات</span>
+      </div>
+      <span id="subStatusTag" style="font-size:.72rem;color:#c084fc">إدارة</span>
+    </div>
+    <div class="sidebar-item">
+      <div class="sidebar-item-left">
+        <svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"></path></svg>
+        <span>الوضع المظلم</span>
+      </div>
+      <label class="switch"><input type="checkbox" id="darkModeToggle" checked><span class="slider"></span></label>
+    </div>
+    <div class="sidebar-item" id="btnSidebarNotif">
+      <div class="sidebar-item-left">
+        <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"></path></svg>
+        <span>تنبيهات المباريات</span>
+      </div>
+      <span style="font-size:.75rem;color:#a855f7">تفعيل</span>
+    </div>
+    <a href="https://www.instagram.com/v__rh?stkn=bHpxb3VmZnA4bHJ3" target="_blank" class="sidebar-item">
+      <div class="sidebar-item-left"><svg viewBox="0 0 24 24"><use href="#ig"></use></svg><span>حساب المطور</span></div>
+      <span style="font-size:.8rem;color:#a855f7">‹</span>
+    </a>
+  </div>
+</div>
+
+<div class="notification-permission-modal" id="notifModal">
+  <div class="notification-box">
+    <div class="notification-icon"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"></path></svg></div>
+    <div class="notification-title">تفعيل إشعارات المباريات</div>
+    <div class="notification-desc">احصل على تنبيهات فورية ومباشرة بمواعيد المباريات الكبرى وأهم الأحداث الرياضية أول بأول!</div>
+    <div class="notification-buttons">
+      <button class="notif-btn deny" id="denyNotif">لاحقاً</button>
+      <button class="notif-btn allow" id="allowNotif">سماح</button>
+    </div>
+  </div>
+</div>
+
+<div class="pull-to-refresh-indicator" id="ptrIndicator">
+  <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"></path></svg>
+</div>
+
+<div class="admin-banner" id="adminBanner"></div>
+
+<header>
+  <div class="menu-top-btn" id="openSidebar"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"></path></svg></div>
+  <div class="developer-top"><a href="https://www.instagram.com/v__rh?stkn=bHpxb3VmZnA4bHJ3" target="_blank"><svg viewBox="0 0 24 24"><use href="#ig"></use></svg></a></div>
+  <div class="sirag-logo-wrapper"><img src="https://up6.cc/2026/10/179162030243981.png" alt="SIRAG TV Logo" class="sirag-app-logo"></div>
+</header>
+
+<div id="sportsTopBlock">
+  <div class="day-tabs" id="dayTabs">
+    <button type="button" class="day-tab active" data-day="today">اليوم <span id="cntToday"></span></button>
+    <button type="button" class="day-tab" data-day="tomorrow">غداً <span id="cntTomorrow"></span></button>
+    <span class="sync-note" id="syncNote"></span>
+  </div>
+
+  <div class="player-wrapper">
+    <div class="matches-slider-container" id="matchesSlider">
+      <div class="no-matches-screen" id="noMatchesScreen">
+        <div class="no-matches-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path></svg></div>
+        <div class="no-matches-title" id="nmTitle">جاري تحميل المباريات...</div>
+        <div class="no-matches-sub" id="nmSub">لحظات من فضلك</div>
+        <div class="sk-wrap" id="skWrap"><div class="sk" style="width:55%"></div><div class="sk" style="width:75%"></div><div class="sk" style="width:40%"></div></div>
+      </div>
+      <div class="matches-track" id="matchesTrack"></div>
+      <button class="slider-arrow prev" id="prevMatch" type="button">‹</button>
+      <button class="slider-arrow next" id="nextMatch" type="button">›</button>
+      <div class="slider-dots" id="sliderDots"></div>
+    </div>
+  </div>
+</div>
+
+<!-- أزرار التبديل (رياضة / أفلام) -->
+<div class="cat-switcher-wrap">
+  <div class="cat-switcher" id="catSwitcher">
+    <button type="button" class="cat-btn active" data-cat="sports">⚽ رياضة</button>
+    <button type="button" class="cat-btn" data-cat="ent">📺 ترفيه</button>
+    <button type="button" class="cat-btn" data-cat="vod">🎬 أفلام ومسلسلات</button>
+  </div>
+</div>
+
+<div id="sportsChannelsBlock"></div>
+<div class="movies-view" id="moviesView"></div>
+<div class="vod-view" id="vodView"></div>
+
+<footer>
+  <div class="developer-title">حسابات المطور</div>
+  <a href="https://www.instagram.com/v__rh?stkn=bHpxb3VmZnA4bHJ3" target="_blank" class="developer-link">
+    <svg viewBox="0 0 24 24"><use href="#ig"></use></svg><span>تابعنا على إنستغرام</span>
+  </a>
+</footer>
+
+<script>
+/* =====================================================
+   🌐 ربط التطبيق بقاعدة بيانات الأدمن (Firebase Realtime Database)
+   ===================================================== */
+const FIREBASE_DB_URL = 'https://sirag-live-default-rtdb.firebaseio.com';
+const REMOTE_CACHE_KEY = 'sirag_admin_remote_cache_v1';
+const SUB_CYCLE_ID = 'cycle_1';
+const STORAGE_KEY = 'sirag_tv_sub_' + SUB_CYCLE_ID;
+const ACC_KEY = 'sirag_tv_account_v1';
+
+const DEFAULT_REMOTE = {
+  settings: {
+    lockEnabled: false,
+    price: '1,000 دينار',
+    days: 30,
+    waNumber: '9647738242046',
+    bannerMsg: '',
+    maintenance: false
+  },
+  codes: ['SIRAG', 'SIRAG 5', 'SIRAG 66'],
+  channels: [
+    { id: 'c1', name: 'beIN SPORTS 1', cat: 'sports', group: '🏆 قنوات BEIN SPORT', link: 'go:section_7', img: 'https://up6.cc/2026/10/179106509824731.png' },
+    { id: 'c2', name: 'beIN SPORTS 2', cat: 'sports', group: '🏆 قنوات BEIN SPORT', link: 'go:section_8', img: 'https://up6.cc/2026/10/179106509824731.png' },
+    { id: 'c3', name: 'beIN SPORTS 3', cat: 'sports', group: '🏆 قنوات BEIN SPORT', link: 'go:section_9', img: 'https://up6.cc/2026/10/179106509824731.png' },
+    { id: 'c4', name: 'beIN SPORTS 4', cat: 'sports', group: '🏆 قنوات BEIN SPORT', link: 'go:section_14', img: 'https://up6.cc/2026/10/179106509824731.png' },
+    { id: 'c5', name: 'bein Sport 5', cat: 'sports', group: '🏆 قنوات BEIN SPORT', link: 'go:section_17', img: 'https://up6.cc/2026/10/179106509824731.png' },
+    { id: 'c6', name: 'bein Sport 6', cat: 'sports', group: '🏆 قنوات BEIN SPORT', link: 'go:section_18', img: 'https://up6.cc/2026/10/179106509824731.png' },
+    { id: 'c7', name: 'الكأس 1', cat: 'sports', group: '🏆 قنوات الكأس', link: 'go:section_10', img: 'https://up6.cc/2026/10/179310874224961.png' },
+    { id: 'c8', name: 'الكأس 2', cat: 'sports', group: '🏆 قنوات الكأس', link: 'go:section_11', img: 'https://up6.cc/2026/10/179310874224961.png' },
+    { id: 'c9', name: 'ألوان 1', cat: 'sports', group: '🎨 قنوات ألوان الرياضية', link: 'go:section_1', img: 'https://up6.cc/2026/10/179310874233372.png' },
+    { id: 'c10', name: 'ألوان 2', cat: 'sports', group: '🎨 قنوات ألوان الرياضية', link: 'go:section_2', img: 'https://up6.cc/2026/10/179310874233372.png' },
+    { id: 'c11', name: 'ألوان 3', cat: 'sports', group: '🎨 قنوات ألوان الرياضية', link: 'go:section_3', img: 'https://up6.cc/2026/10/179310874233372.png' },
+    { id: 'c12', name: 'ألوان 4', cat: 'sports', group: '🎨 قنوات ألوان الرياضية', link: 'go:section_21', img: 'https://up6.cc/2026/10/179310874233372.png' },
+    { id: 'c13', name: 'ألوان 5', cat: 'sports', group: '🎨 قنوات ألوان الرياضية', link: 'go:section_22', img: 'https://up6.cc/2026/10/179310874233372.png' },
+    { id: 'c14', name: 'ألوان 6', cat: 'sports', group: '🎨 قنوات ألوان الرياضية', link: 'go:section_23', img: 'https://up6.cc/2026/10/179310874233372.png' },
+    { id: 'm1', name: 'Bein movie 1', cat: 'movies', group: '🎬 قنوات الأفلام', link: 'go:section_15', img: 'https://up6.cc/2026/11/179598002068441.png' },
+    { id: 'm2', name: 'Bein movie 2', cat: 'movies', group: '🎬 قنوات الأفلام', link: 'go:section_16', img: 'https://up6.cc/2026/11/179598002068441.png' },
+    { id: 'm3', name: 'DISNEY PLUS', cat: 'movies', group: '🎬 قنوات الأفلام', link: 'go:section_19', img: 'https://up6.cc/2026/11/179598015186431.png' },
+    { id: 'm4', name: 'DISNEY PLUS2', cat: 'movies', group: '🎬 قنوات الأفلام', link: 'go:section_20', img: 'https://up6.cc/2026/11/179598015186431.png' },
+    { id: 'm5', name: 'BOX OFFICE', cat: 'movies', group: '🎬 قنوات الأفلام', link: 'go:section_24', img: 'https://up6.cc/2026/11/179598006050961.png' },
+    { id: 'm6', name: 'BOX OFFICE2', cat: 'movies', group: '🎬 قنوات الأفلام', link: 'go:section_25', img: 'https://up6.cc/2026/11/179598006050961.png' },
+    { id: 'm7', name: 'MBC 1', cat: 'movies', group: '📺 قنوات MBC', link: 'go:section_4', img: 'https://up6.cc/2026/10/179310874241263.png' },
+    { id: 'm8', name: 'MBCIRAQ', cat: 'movies', group: '📺 قنوات MBC', link: 'go:section_5', img: 'https://up6.cc/2026/10/179310888213711.png' },
+    { id: 'm9', name: 'MBC 3', cat: 'movies', group: '📺 قنوات MBC', link: 'go:section_6', img: 'https://up6.cc/2026/10/179310874248784.png' }
+  ]
+};
+
+let appConfig = JSON.parse(JSON.stringify(DEFAULT_REMOTE));
+
+function renderChannelsFromConfig() {
+  const channels = Array.isArray(appConfig.channels) && appConfig.channels.length
+    ? appConfig.channels
+    : DEFAULT_REMOTE.channels;
+
+  const __sig = JSON.stringify(channels);
+  if (window.__chanSig === __sig && document.getElementById('sportsChannelsBlock').children.length) return;
+  window.__chanSig = __sig;
+
+  const buildGroups = (catName, isMovies) => {
+    const filtered = channels.filter(c => (c.cat || 'sports') === catName);
+    const map = new Map();
+    filtered.forEach(ch => {
+      const grp = ch.group || (isMovies ? '📺 القنوات الترفيهية' : '🏆 قنوات رياضية');
+      if (!map.has(grp)) map.set(grp, []);
+      map.get(grp).push(ch);
+    });
+    const gridCls = isMovies ? 'movies-grid' : 'sports-grid';
+    const secCls = isMovies ? 'movies-sub-section' : 'channels-section';
+    return Array.from(map.entries()).map(([grp, list]) => `
+      <div class="${secCls}">
+        <div class="section-title">${grp}</div>
+        <div class="${gridCls}">
+          ${list.map(ch => `
+            <a href="${ch.link}" class="channel-card"${ch.streamUrl ? ` data-stream="${encodeURIComponent(ch.streamUrl)}" data-title="${encodeURIComponent(ch.name || '')}"` : ''}>
+              <img class="channel-img" src="${ch.img || ''}" alt="${ch.name}">
+              <div class="channel-name">${ch.name}</div>
+            </a>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  };
+
+  document.getElementById('sportsChannelsBlock').innerHTML = buildGroups('sports', false);
+  document.getElementById('moviesView').innerHTML = buildGroups('movies', true);
+}
+
+/* ===== قفل الاشتراك والحسابات المرتبطة بالأدمن ===== */
+const normCode = val => String(val || '').trim().replace(/\s+/g, ' ').toUpperCase();
+
+function readAccountName() {
+  try { return localStorage.getItem(ACC_KEY) || ''; } catch (e) { return ''; }
+}
+function saveAccountName(name) {
+  const clean = String(name || '').trim();
+  try {
+    if (clean) localStorage.setItem(ACC_KEY, clean);
+    else localStorage.removeItem(ACC_KEY);
+  } catch (e) {}
+  refreshAccountUI();
+}
+function readSession() {
+  const allowed = new Set((appConfig.codes || DEFAULT_REMOTE.codes).map(normCode));
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || !data.code || !data.expiresAt) return null;
+    if (!allowed.has(normCode(data.code))) return null;
+    if (Date.now() >= Number(data.expiresAt)) return null;
+    return data;
+  } catch (e) { return null; }
+}
+function formatExpDate(ms) {
+  try { return new Date(Number(ms)).toLocaleDateString('ar-IQ', { year: 'numeric', month: 'short', day: 'numeric' }); }
+  catch (e) { return '—'; }
+}
+
+function refreshAccountUI() {
+  const s = appConfig.settings || DEFAULT_REMOTE.settings;
+  const lockEnabled = !!s.lockEnabled;
+  const days = Number(s.days) || 30;
+  const price = s.price || '1,000 دينار';
+  const waNum = String(s.waNumber || '9647738242046').replace(/[^\d]/g, '') || '9647738242046';
+
+  const waText = encodeURIComponent(`مرحباً، أريد اشتراك SIRAG TV (${price} / ${days} يوم).`);
+  const waLink = document.getElementById('waContactLink');
+  if (waLink) waLink.href = `https://wa.me/${waNum}?text=${waText}`;
+
+  const durBadge = document.getElementById('lockDurationBadge');
+  const prcBadge = document.getElementById('lockPriceBadge');
+  const cModalTitle = document.getElementById('contactModalTitle');
+  const accSub = document.getElementById('accModalSub');
+  const accDispPrice = document.getElementById('accDispPrice');
+
+  if (durBadge) durBadge.textContent = `⏳ ${days} يوم`;
+  if (prcBadge) prcBadge.textContent = `💰 سعر الاشتراك: ${price}`;
+  if (cModalTitle) cModalTitle.textContent = `💳 الاشتراك — ${price}`;
+  if (accSub) accSub.textContent = `سعر الاشتراك: ${price} لمدة ${days} يوم.`;
+  if (accDispPrice) accDispPrice.textContent = price;
+
+  const sess = readSession();
+  const accName = readAccountName();
+  const statusTag = document.getElementById('subStatusTag');
+  if (statusTag) {
+    if (!lockEnabled) {
+      statusTag.textContent = 'مفتوح';
+      statusTag.style.color = '#86efac';
+    } else if (!sess) {
+      statusTag.textContent = 'مغلق';
+      statusTag.style.color = '#fca5a5';
+    } else {
+      const left = Math.max(1, Math.ceil((Number(sess.expiresAt) - Date.now()) / 864e5));
+      statusTag.textContent = `${left} يوم متبقي`;
+      statusTag.style.color = '#86efac';
+    }
+  }
+
+  document.getElementById('accDispName').textContent = accName || 'حساب مشترك';
+  document.getElementById('accDispCode').textContent = sess ? sess.code : '—';
+  const leftEl = document.getElementById('accDispLeft');
+  if (!lockEnabled) {
+    leftEl.textContent = 'مفتوح مؤقتاً';
+    leftEl.style.color = '#86efac';
+  } else if (!sess) {
+    leftEl.textContent = 'منتهي / غير مفعل';
+    leftEl.style.color = '#fca5a5';
+  } else {
+    const left = Math.max(1, Math.ceil((Number(sess.expiresAt) - Date.now()) / 864e5));
+    leftEl.textContent = `${left} يوم`;
+    leftEl.style.color = '#86efac';
+  }
+  document.getElementById('accDispExp').textContent = sess ? formatExpDate(sess.expiresAt) : '—';
+}
+
+function applySettingsToUI() {
+  const s = appConfig.settings || DEFAULT_REMOTE.settings;
+  const maint = document.getElementById('maintenanceScreen');
+  if (maint) maint.classList.toggle('active', !!s.maintenance);
+
+  const banner = document.getElementById('adminBanner');
+  if (banner) {
+    if (s.bannerMsg && String(s.bannerMsg).trim()) {
+      banner.textContent = String(s.bannerMsg).trim();
+      banner.classList.add('active');
+    } else {
+      banner.textContent = '';
+      banner.classList.remove('active');
+    }
+  }
+
+  const lockScreen = document.getElementById('subLockScreen');
+  if (!s.lockEnabled || readSession()) {
+    lockScreen.classList.add('unlocked');
+    document.body.style.overflow = '';
+  } else {
+    lockScreen.classList.remove('unlocked');
+    document.body.style.overflow = 'hidden';
+  }
+  refreshAccountUI();
+}
+
+async function syncAdminConfig() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(REMOTE_CACHE_KEY) || 'null');
+    if (cached) {
+      appConfig = {
+        settings: Object.assign({}, DEFAULT_REMOTE.settings, cached.settings || {}),
+        codes: Array.isArray(cached.codes) ? cached.codes : DEFAULT_REMOTE.codes,
+        channels: Array.isArray(cached.channels) ? cached.channels : DEFAULT_REMOTE.channels,
+        matchChannels: (cached.matchChannels && typeof cached.matchChannels === 'object') ? cached.matchChannels : {}
+      };
+    }
+  } catch (e) {}
+
+  renderChannelsFromConfig();
+  applySettingsToUI();
+
+  if (!FIREBASE_DB_URL) return;
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/sirag_tv.json`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && typeof remote === 'object') {
+      appConfig = {
+        settings: Object.assign({}, DEFAULT_REMOTE.settings, remote.settings || {}),
+        codes: Array.isArray(remote.codes) ? remote.codes : DEFAULT_REMOTE.codes,
+        channels: Array.isArray(remote.channels) ? remote.channels : DEFAULT_REMOTE.channels,
+        matchChannels: (remote.matchChannels && typeof remote.matchChannels === 'object') ? remote.matchChannels : {}
+      };
+      try { localStorage.setItem(REMOTE_CACHE_KEY, JSON.stringify(appConfig)); } catch (e) {}
+      renderChannelsFromConfig();
+      applySettingsToUI();
+      try { applyView(); } catch (e) {}
+    }
+  } catch (e) {}
+}
+
+document.getElementById('openSubContactBtn').addEventListener('click', () => {
+  document.getElementById('subContactModal').classList.add('active');
+});
+document.getElementById('closeSubContactBtn').addEventListener('click', () => {
+  document.getElementById('subContactModal').classList.remove('active');
+});
+document.getElementById('subUnlockBtn').addEventListener('click', () => {
+  const input = document.getElementById('subCodeInput');
+  const msg = document.getElementById('subLockMsg');
+  const clean = normCode(input.value);
+  const allowed = new Set((appConfig.codes || DEFAULT_REMOTE.codes).map(normCode));
+  if (!clean) {
+    msg.className = 'lock-msg err';
+    msg.textContent = 'يرجى إدخال كود الاشتراك أولاً.';
+    return;
+  }
+  if (!allowed.has(clean)) {
+    msg.className = 'lock-msg err';
+    msg.textContent = 'كود الاشتراك غير صحيح.';
+    return;
+  }
+  const nameVal = document.getElementById('accNameLockInput').value.trim();
+  if (nameVal) saveAccountName(nameVal);
+  const days = Math.max(1, Number((appConfig.settings && appConfig.settings.days) || 30));
+  const now = Date.now();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ code: clean, activatedAt: now, expiresAt: now + days * 864e5 }));
+  } catch (e) {}
+  msg.className = 'lock-msg ok';
+  msg.textContent = 'تم تفعيل الاشتراك بنجاح!';
+  setTimeout(() => { input.value = ''; msg.textContent = ''; applySettingsToUI(); }, 500);
+});
+
+document.getElementById('btnOpenAccount').addEventListener('click', () => {
+  document.getElementById('sidebarDrawer').classList.remove('active');
+  document.getElementById('sidebarOverlay').classList.remove('active');
+  refreshAccountUI();
+  document.getElementById('accNameEditInput').value = readAccountName();
+  document.getElementById('accountModal').classList.add('active');
+});
+document.getElementById('accSaveBtn').addEventListener('click', () => {
+  saveAccountName(document.getElementById('accNameEditInput').value);
+  document.getElementById('accountModal').classList.remove('active');
+});
+document.getElementById('accCloseBtn').addEventListener('click', () => {
+  document.getElementById('accountModal').classList.remove('active');
+});
+document.getElementById('accLogoutBtn').addEventListener('click', () => {
+  document.getElementById('accountModal').classList.remove('active');
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  applySettingsToUI();
+});
+
+/* ===== التبديل بين رياضة وأفلام ===== */
+(function () {
+  const sportsTopBlock = document.getElementById('sportsTopBlock');
+  const sportsChannelsBlock = document.getElementById('sportsChannelsBlock');
+  const moviesView = document.getElementById('moviesView');
+  const btns = document.querySelectorAll('#catSwitcher .cat-btn');
+
+  function setCat(cat) {
+    const sports = cat === 'sports';
+    sportsTopBlock.style.display = sports ? 'block' : 'none';
+    sportsChannelsBlock.style.display = sports ? 'block' : 'none';
+    moviesView.classList.toggle('active', cat === 'ent');
+    const vodView = document.getElementById('vodView');
+    vodView.classList.toggle('active', cat === 'vod');
+    btns.forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+    if (cat === 'vod' && window.SiragVod) window.SiragVod.show();
+  }
+
+  btns.forEach(b => b.addEventListener('click', () => setCat(b.dataset.cat)));
+})();
+
+/* =====================================================
+   ⚙️ المباريات تُحمَّل تلقائياً: الدوري الإنجليزي والإسباني ودوري أبطال أوروبا فقط
+   ===================================================== */
+const LEAGUES = [
+  { id:'eng.1', name:'🇬🇧 الدوري الإنجليزي الممتاز', channel:'beIN SPORTS', link:'#sportsChannelsBlock' },
+  { id:'esp.1', name:'🇪🇸 الدوري الإسباني',          channel:'beIN SPORTS', link:'#sportsChannelsBlock' },
+  { id:'uefa.champions', name:'🏆 دوري أبطال أوروبا', channel:'beIN SPORTS', link:'#sportsChannelsBlock' }
+];
+const CHANNEL_OVERRIDES = [
+  { team:'فالنسيا',     date:'2026-11-29', channel:'beIN SPORTS 3', link:'go:section_9' },
+  { team:'أوساسونا',    date:'2026-11-29', channel:'beIN SPORTS 3', link:'go:section_9' },
+  { team:'برشلونة',     date:'2026-11-29', channel:'beIN SPORTS 2', link:'go:section_8' },
+  { team:'سيلتا فيغو',  date:'2026-11-29', channel:'bein Sport 6',  link:'go:section_18' },
+  { team:'فياريال',     date:'2026-11-29', channel:'bein Sport 6',  link:'go:section_18' },
+  { team:'سوسييداد',    date:'2026-11-29', channel:'bein Sport 6',  link:'go:section_18' },
+  { team:'إشبيلية',     date:'2026-11-29', channel:'bein Sport 6',  link:'go:section_18' },
+  { team:'إسبانيول',    date:'2026-11-30', channel:'beIN SPORTS 2', link:'go:section_8' },
+  { team:'خيتافي',      date:'2026-11-30', channel:'beIN SPORTS 2', link:'go:section_8' },
+  { team:'إيفرتون',     date:'2026-11-29', channel:'beIN SPORTS 1', link:'go:section_7' },
+  { team:'ليفربول',     date:'2026-11-29', channel:'beIN SPORTS 1', link:'go:section_7' },
+  { team:'سندرلاند',    date:'2026-11-29', channel:'beIN SPORTS 1', link:'go:section_7' },
+  { team:'توتنهام',     date:'2026-11-29', channel:'beIN SPORTS 1', link:'go:section_7' },
+  { team:'كريستال بالاس', date:'2026-11-29', channel:'beIN SPORTS 4', link:'go:section_14' },
+  { team:'برايتون',     date:'2026-11-29', channel:'bein Sport 5',  link:'go:section_17' },
+  { team:'نيوكاسل',     date:'2026-11-29', channel:'bein Sport 5',  link:'go:section_17' },
+  { team:'فولهام',      date:'2026-11-29', channel:'bein Sport 6',  link:'go:section_18' },
+  { team:'بورنموث',     date:'2026-11-29', channel:'bein Sport 6',  link:'go:section_18' },
+  { team:'آرسنال',      date:'2026-11-29', channel:'beIN SPORTS 1', link:'go:section_7' },
+  { team:'مانشستر سيتي', date:'2026-11-29', channel:'beIN SPORTS 1', link:'go:section_7' }
+];
+
+const AR = {'bayern':'بايرن ميونخ','paris saint':'باريس سان جيرمان','inter milan':'إنتر ميلان','ac milan':'ميلان','juventus':'يوفنتوس','napoli':'نابولي','atalanta':'أتالانتا','bologna':'بولونيا','dortmund':'بوروسيا دورتموند','leverkusen':'باير ليفركوزن','leipzig':'لايبزيغ','stuttgart':'شتوتغارت','frankfurt':'آينتراخت فرانكفورت','benfica':'بنفيكا','porto':'بورتو','sporting':'سبورتينغ لشبونة','celtic':'سيلتيك','ajax':'أياكس','psv':'آيندهوفن','feyenoord':'فينورد','brugge':'كلوب بروج','shakhtar':'شاختار دونيتسك','salzburg':'سالزبورغ','marseille':'مارسيليا','monaco':'موناكو','lille':'ليل','galatasaray':'غلطة سراي','fenerbahce':'فنربخشة','olympiacos':'أولمبياكوس','slavia':'سلافيا براغ','zagreb':'دينامو زغرب','young boys':'يونغ بويز','sparta':'سبارتا براغ','qarabag':'قره باغ','copenhagen':'كوبنهاغن','bodo':'بودو غليمت','pafos':'بافوس','kairat':'كايرات','union saint':'يونيون سان جيلواز','sturm':'شتورم غراتس','red star':'النجم الأحمر','girona':'جيرونا',
+  'manchester united':'مانشستر يونايتد','manchester city':'مانشستر سيتي','arsenal':'آرسنال','aston villa':'أستون فيلا',
+  'bournemouth':'بورنموث','brentford':'برينتفورد','brighton':'برايتون','burnley':'بيرنلي','chelsea':'تشيلسي',
+  'crystal palace':'كريستال بالاس','everton':'إيفرتون','fulham':'فولهام','leeds':'ليدز يونايتد','liverpool':'ليفربول',
+  'newcastle':'نيوكاسل','nottingham':'نوتنغهام فورست','sunderland':'سندرلاند','tottenham':'توتنهام','west ham':'وست هام',
+  'wolverhampton':'وولفرهامبتون','leicester':'ليستر سيتي','southampton':'ساوثهامبتون','ipswich':'إبسويتش',
+  'real madrid':'ريال مدريد','barcelona':'برشلونة','atletico':'أتلتيكو مدريد','athletic':'أتلتيك بلباو',
+  'real sociedad':'ريال سوسييداد','betis':'ريال بيتيس','sevilla':'إشبيلية','valencia':'فالنسيا','villarreal':'فياريال',
+  'celta':'سيلتا فيغو','rayo':'رايو فاليكانو','getafe':'خيتافي','girona':'جيرونا','osasuna':'أوساسونا',
+  'mallorca':'مايوركا','alaves':'ألافيس','espanyol':'إسبانيول','elche':'إلتشي','levante':'ليفانتي',
+  'oviedo':'أوفييدو','las palmas':'لاس بالماس','leganes':'ليغانيس','valladolid':'بلد الوليد'
+};
+const norm = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const arName = n => { const k = norm(n); const hit = Object.keys(AR).find(x => k.includes(x)); return hit ? AR[hit] : n; };
+
+const MATCH_BG = 'https://up6.cc/2026/10/179315385430191.png';
+const fmtTime = ms => {
+  const d = new Date(ms + 3 * 36e5), h = d.getUTCHours(), m = d.getUTCMinutes();
+  return String(h % 12 || 12).padStart(2, '0') + ':' + String(m).padStart(2, '0') + (h >= 12 ? ' م' : ' ص');
+};
+const unit = (cls, label) => `<div class="countdown-unit"><span class="countdown-num ${cls}">00</span><span class="countdown-label">${label}</span></div>`;
+const logo = (u, alt) => u ? `<img src="${u}" alt="${alt}" class="team-logo-inline">` : '';
+
+function renderMatches(list) {
+  document.getElementById('matchesTrack').innerHTML = list.map(m => `
+<a href="${m.link}" class="match-card" data-start="${m.start}" data-end="${m.start + 9e6}" data-state="${m.state}" data-hs="${m.hs}" data-as="${m.as}" data-min="${m.min}"${m.opts ? ` data-opts="${encodeURIComponent(JSON.stringify(m.opts))}"` : ''}${m.stream ? ` data-stream="${encodeURIComponent(m.stream)}" data-title="${encodeURIComponent(m.home + ' × ' + m.away)}"` : ''}>
+<img class="match-bg-image" src="${MATCH_BG}" alt="">
+<div class="match-bg-overlay"></div>
+<div class="match-league">${m.league}</div>
+<div class="interactive-match-box">
+<div class="match-event-title"><div class="team">${logo(m.homeLogo, m.home)}<span>${m.home}</span></div><span class="vs">🆚</span><div class="team">${logo(m.awayLogo, m.away)}<span>${m.away}</span></div></div>
+<div class="match-info"><div class="match-time">${fmtTime(m.start)} بتوقيت مكة</div><div class="match-channel">${m.channel}</div></div>
+<div class="pro-countdown-wrapper">
+<div class="pro-countdown-box">${unit('hours-val','ساعة')}<span class="countdown-colon">:</span>${unit('mins-val','دقيقة')}<span class="countdown-colon">:</span>${unit('secs-val','ثانية')}</div>
+<div class="live-status-badge"><span class="live-dot"></span><span class="live-text">مباشر الآن</span></div>
+<div class="ended-status-badge"><span>انتهت المباراة</span></div>
+</div>
+</div>
+</a>`).join('');
+}
+
+/* ===== القائمة الجانبية والوضع المظلم ===== */
+const sidebarDrawer = document.getElementById('sidebarDrawer');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+const darkModeToggle = document.getElementById('darkModeToggle');
+const notifModal = document.getElementById('notifModal');
+
+function toggleDrawer(show) {
+  sidebarDrawer.classList.toggle('active', show);
+  sidebarOverlay.classList.toggle('active', show);
+}
+document.getElementById('openSidebar').addEventListener('click', () => toggleDrawer(true));
+document.getElementById('closeSidebar').addEventListener('click', () => toggleDrawer(false));
+sidebarOverlay.addEventListener('click', () => toggleDrawer(false));
+
+try {
+  if (localStorage.getItem('sirag_theme') === 'light') {
+    document.body.classList.add('light-mode');
+    darkModeToggle.checked = false;
+  }
+} catch (e) {}
+
+darkModeToggle.addEventListener('change', () => {
+  document.body.classList.toggle('light-mode', !darkModeToggle.checked);
+  try { localStorage.setItem('sirag_theme', darkModeToggle.checked ? 'dark' : 'light'); } catch (e) {}
+});
+
+document.getElementById('btnSidebarNotif').addEventListener('click', () => {
+  toggleDrawer(false);
+  notifModal.classList.add('active');
+});
+
+/* ===== الإشعارات ===== */
+window.addEventListener('DOMContentLoaded', () => {
+  let decided = false;
+  try { decided = !!localStorage.getItem('sirag_notification_decided'); } catch (e) {}
+  if (!decided) setTimeout(() => notifModal.classList.add('active'), 800);
+
+  document.getElementById('allowNotif').addEventListener('click', () => {
+    try { localStorage.setItem('sirag_notification_decided', 'allowed'); } catch (e) {}
+    notifModal.classList.remove('active');
+    if ('Notification' in window) {
+      Notification.requestPermission().then(permission => {
+        if (permission === 'granted') {
+          try {
+            new Notification('SIRAG TV', {
+              body: 'تم تفعيل التنبيهات بنجاح! ستصلك مواعيد المباريات والأحداث تلقائياً.',
+              icon: 'https://up6.cc/2026/10/179115811279111.jpg'
+            });
+          } catch (e) {}
+        }
+      }).catch(() => {});
+    }
+  });
+  document.getElementById('denyNotif').addEventListener('click', () => {
+    try { localStorage.setItem('sirag_notification_decided', 'denied'); } catch (e) {}
+    notifModal.classList.remove('active');
+  });
+});
+
+/* ===== حالة المباريات ===== */
+const CACHE_KEY = 'sirag_matches_v1';
+let loadState = 'loading', busyLoad = false, allMatches = [], lastSync = 0, offline = false;
+let activeDay = 'today', userPicked = false, lastSig = '', timer;
+
+function updateMatchStatuses() {
+  const cards = document.querySelectorAll('.match-card');
+  const nowMs = Date.now();
+  let ended = 0;
+
+  cards.forEach(card => {
+    const s = +card.dataset.start, e = +card.dataset.end, st = card.dataset.state;
+    let live = false, done = false;
+    card.classList.remove('is-live', 'is-ended');
+    if (st === 'post' || nowMs >= e) { done = true; ended++; card.classList.add('is-ended'); }
+    else if (st === 'in' || nowMs >= s) { live = true; card.classList.add('is-live'); }
+    else {
+      const t = Math.floor((s - nowMs) / 1000);
+      card.querySelector('.hours-val').textContent = String(Math.floor(t / 3600)).padStart(2, '0');
+      card.querySelector('.mins-val').textContent = String(Math.floor(t % 3600 / 60)).padStart(2, '0');
+      card.querySelector('.secs-val').textContent = String(t % 60).padStart(2, '0');
+    }
+    const h = card.dataset.hs, a = card.dataset.as, vs = card.querySelector('.vs');
+    const showScore = (live || done) && h !== '' && a !== '';
+    const mn = live ? card.dataset.min : '';
+    const sub = live ? (mn ? `<small class="score-min live">${mn}</small>` : '') : (done ? '<small class="score-min">انتهت</small>' : '');
+    const html = showScore ? `${h} - ${a}${sub}` : '🆚';
+    if (vs.dataset.h !== html) { vs.innerHTML = html; vs.dataset.h = html; }
+    vs.classList.toggle('match-score', showScore);
+  });
+
+  const none = cards.length === 0 || ended === cards.length;
+  ['matchesTrack', 'prevMatch', 'nextMatch', 'sliderDots'].forEach(id => {
+    document.getElementById(id).style.display = none ? 'none' : 'flex';
+  });
+  document.getElementById('noMatchesScreen').style.display = none ? 'flex' : 'none';
+
+  if (none) {
+    const t = document.getElementById('nmTitle'), u = document.getElementById('nmSub');
+    const loading = cards.length === 0 && loadState === 'loading';
+    document.getElementById('skWrap').style.display = loading ? 'block' : 'none';
+    if (loading) { t.textContent = 'جاري تحميل المباريات...'; u.textContent = 'لحظات من فضلك'; }
+    else if (cards.length === 0 && loadState === 'error') { t.textContent = 'تعذّر تحميل المباريات'; u.textContent = 'تأكد من الإنترنت واسحب للأسفل للتحديث'; }
+    else if (cards.length === 0) {
+      t.textContent = activeDay === 'tomorrow' ? 'لا توجد مباريات غداً ⚽' : 'لا توجد مباريات اليوم ⚽';
+      u.textContent = 'لا مباريات في الدوري الإنجليزي أو الإسباني أو دوري أبطال أوروبا';
+    }
+    else { t.textContent = 'لا توجد أحداث اليوم ⚽'; u.textContent = 'انتهت جميع فعاليات اليوم، شوف مباريات باجر من تبويب «غداً»'; }
+  }
+}
+
+/* القناة اللي يحددها الأدمن لكل مباراة (sirag_tv/matchChannels/m<ID> = معرّف القناة) */
+function withAdminChannel(m) {
+  try {
+    const map = (appConfig && appConfig.matchChannels) || {};
+    const entry = m.id ? map['m' + m.id] : null;
+    if (!entry) return m;
+    let list = [];
+    if (typeof entry === 'string') list = [{ channelId: entry }];
+    else if (entry.channels) list = Object.keys(entry.channels).map(k => entry.channels[k]);
+    else if (entry.channelId) list = [{ channelId: entry.channelId }];
+    const chans = Array.isArray(appConfig.channels) ? appConfig.channels : [];
+    const opts = list.map(x => {
+      const ch = x && chans.find(c => c && c.id === x.channelId);
+      return ch && ch.link ? { name: ch.name, link: ch.link, img: ch.img || '', note: x.note || '', stream: ch.streamUrl || '' } : null;
+    }).filter(Boolean);
+    if (!opts.length) return m;
+    if (opts.length === 1) return Object.assign({}, m, { channel: opts[0].name || m.channel, link: opts[0].link, stream: opts[0].stream });
+    return Object.assign({}, m, { channel: '📺 ' + (opts.length === 2 ? 'قناتين' : opts.length + ' قنوات'), link: '#pick', opts: opts });
+  } catch (e) { return m; }
+}
+
+function applyView(reset) {
+  const DAY = 864e5, TZ = 3 * 36e5, now = Date.now();
+  const day0 = Math.floor((now + TZ) / DAY) * DAY - TZ;
+  const vis = allMatches.filter(m => m.start + 9e6 > day0 && m.start < day0 + 2 * DAY);
+  const today = vis.filter(m => m.start < day0 + DAY);
+  const tomorrow = vis.filter(m => m.start >= day0 + DAY);
+  if (!userPicked) {
+    const done = today.every(m => m.state === 'post' || now >= m.start + 9e6);
+    activeDay = (done && tomorrow.length) ? 'tomorrow' : 'today';
+  }
+  document.querySelectorAll('.day-tab').forEach(b => b.classList.toggle('active', b.dataset.day === activeDay));
+  document.getElementById('cntToday').textContent = today.length ? `(${today.length})` : '';
+  document.getElementById('cntTomorrow').textContent = tomorrow.length ? `(${tomorrow.length})` : '';
+  document.getElementById('syncNote').textContent = (offline && allMatches.length) ? `بدون اتصال • آخر تحديث ${fmtTime(lastSync)}` : '';
+  const list = (activeDay === 'today' ? today : tomorrow).map(withAdminChannel);
+  const sig = activeDay + JSON.stringify(list);
+  if (sig !== lastSig) {
+    lastSig = sig;
+    renderMatches(list);
+    if (window.rebuildSlider) window.rebuildSlider(reset);
+  }
+  updateMatchStatuses();
+}
+
+document.querySelectorAll('.day-tab').forEach(b => b.addEventListener('click', () => {
+  activeDay = b.dataset.day; userPicked = true; lastSig = ''; applyView(true);
+}));
+
+async function loadMatches() {
+  if (busyLoad) return;
+  busyLoad = true;
+  try {
+    const TZ = 3 * 36e5, DAY = 864e5, now = Date.now();
+    const day0 = Math.floor((now + TZ) / DAY) * DAY - TZ;
+    const ymd = ms => new Date(ms + TZ).toISOString().slice(0, 10).replace(/-/g, '');
+    const jobs = [];
+    LEAGUES.forEach(L => [day0 - DAY, day0, day0 + DAY].forEach(t => jobs.push(
+      fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${L.id}/scoreboard?dates=${ymd(t)}`)
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(j => (j.events || []).map(ev => ({ L, ev })))
+    )));
+    const ok = (await Promise.allSettled(jobs)).filter(r => r.status === 'fulfilled');
+    if (!ok.length) throw new Error('no data');
+
+    const seen = {}, list = [], sc = x => (x.score == null ? '' : String(x.score));
+    ok.forEach(r => r.value.forEach(({ L, ev }) => {
+      if (seen[ev.id]) return;
+      seen[ev.id] = 1;
+      const c = (ev.competitions || [])[0];
+      if (!c) return;
+      const h = c.competitors.find(x => x.homeAway === 'home');
+      const a = c.competitors.find(x => x.homeAway === 'away');
+      if (!h || !a) return;
+      const stt = ev.status || {}, type = stt.type || {};
+      if (/POSTPONED|CANCELED|CANCELLED/.test(type.name || '')) return;
+      const start = Date.parse(ev.date);
+      if (!(start + 9e6 > day0 && start < day0 + 2 * DAY)) return;
+      const home = arName(h.team.displayName), away = arName(a.team.displayName);
+      const day = new Date(start + TZ).toISOString().slice(0, 10);
+      const ov = CHANNEL_OVERRIDES.find(o => (home.includes(o.team) || away.includes(o.team)) && (!o.date || o.date === day));
+      const min = type.state === 'in' ? (type.name === 'STATUS_HALFTIME' ? 'استراحة' : (stt.displayClock || '')) : '';
+      list.push({ id: ev.id, league: L.name, home, away, homeLogo: h.team.logo, awayLogo: a.team.logo, start,
+                  state: type.state || 'pre', hs: sc(h), as: sc(a), min,
+                  channel: (ov || L).channel, link: (ov || L).link });
+    }));
+    list.sort((x, y) => x.start - y.start);
+    allMatches = list; loadState = 'ok'; offline = false; lastSync = now;
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: now, list })); } catch (e) {}
+  } catch (e) {
+    if (!allMatches.length) loadState = 'error';
+    offline = true;
+  }
+  busyLoad = false;
+  applyView();
+  clearTimeout(timer);
+  const t = Date.now();
+  const live = allMatches.some(m => m.state === 'in' || (m.state !== 'post' && t >= m.start && t < m.start + 9e6));
+  const nextKick = allMatches.filter(m => m.start > t).map(m => m.start - t);
+  const wait = live ? 45e3 : Math.min(3e5, nextKick.length ? Math.max(5e3, Math.min(...nextKick) + 5e3) : 3e5);
+  timer = setTimeout(loadMatches, wait);
+}
+
+function initMatches() {
+  document.getElementById('matchesTrack').addEventListener('click', e => {
+    const pk = e.target.closest('a[data-opts]');
+    if (pk) { e.preventDefault(); openPicker(pk); return; }
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (c && Array.isArray(c.list)) { allMatches = c.list; lastSync = c.t; loadState = 'ok'; }
+  } catch (e) {}
+  applyView();
+  loadMatches();
+  setInterval(() => applyView(), 3e4);
+}
+
+updateMatchStatuses();
+setInterval(updateMatchStatuses, 1000);
+
+/* ===== السحب للتحديث ===== */
+(function () {
+  const indicator = document.getElementById('ptrIndicator');
+  let startY = 0, busy = false;
+  window.addEventListener('touchstart', e => { if (window.scrollY <= 0) startY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', e => {
+    if (busy || window.scrollY > 0) return;
+    const pull = e.touches[0].clientY - startY;
+    if (pull > 0 && pull < 180) indicator.style.top = (pull - 40) + 'px';
+  }, { passive: true });
+  window.addEventListener('touchend', e => {
+    if (busy || window.scrollY > 0) return;
+    if (e.changedTouches[0].clientY - startY > 80) {
+      busy = true;
+      indicator.classList.add('refreshing');
+      indicator.style.top = '20px';
+      syncAdminConfig();
+      loadMatches();
+      setTimeout(() => { indicator.style.top = '-50px'; indicator.classList.remove('refreshing'); busy = false; }, 800);
+    } else {
+      indicator.style.top = '-50px';
+    }
+  });
+})();
+
+/* ===== سلايدر المباريات ===== */
+(function () {
+  const slider = document.getElementById('matchesSlider');
+  const track = document.getElementById('matchesTrack');
+  const dotsBox = document.getElementById('sliderDots');
+  let index = 0, startX = 0, dragging = false, auto, total = 0, dots = [];
+
+  function render() {
+    track.style.transform = `translateX(${-index * 100}%)`;
+    dots.forEach((d, i) => d.classList.toggle('active', i === index));
+  }
+  const next = () => { if (total) { index = (index + 1) % total; render(); } };
+  const prev = () => { if (total) { index = (index - 1 + total) % total; render(); } };
+  const play = () => { clearInterval(auto); auto = setInterval(next, 5000); };
+
+  window.rebuildSlider = function (reset) {
+    total = track.querySelectorAll('.match-card').length;
+    if (reset || index >= total) index = 0;
+    dotsBox.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'slider-dot';
+      dotsBox.appendChild(dot);
+    }
+    dots = dotsBox.querySelectorAll('.slider-dot');
+    render();
+  };
+
+  document.getElementById('nextMatch').addEventListener('click', next);
+  document.getElementById('prevMatch').addEventListener('click', prev);
+  track.addEventListener('touchstart', e => { dragging = true; startX = e.touches[0].clientX; });
+  track.addEventListener('touchend', e => {
+    if (!dragging) return;
+    const diff = e.changedTouches[0].clientX - startX;
+    if (diff < -40 && index < total - 1) index++;
+    if (diff > 40 && index > 0) index--;
+    dragging = false;
+    render();
+    play();
+  });
+  slider.addEventListener('mouseenter', () => clearInterval(auto));
+  slider.addEventListener('mouseleave', play);
+  play();
+})();
+
+syncAdminConfig();
+setInterval(syncAdminConfig, 30000);
+initMatches();
+</script>
+<script>
+/* تفاعل لمس بطاقات القنوات: موجة + لمعان + اهتزاز خفيف */
+(function () {
+  function tap(e) {
+    var c = e.target.closest && e.target.closest('.channel-card'); if (!c) return;
+    var r = c.getBoundingClientRect(), sz = Math.max(r.width, r.height) * 1.6, d = document.createElement('span');
+    d.className = 'ripple';
+    d.style.cssText = 'width:' + sz + 'px;height:' + sz + 'px;left:' + (e.clientX - r.left - sz / 2) + 'px;top:' + (e.clientY - r.top - sz / 2) + 'px';
+    c.appendChild(d); setTimeout(function () { d.remove(); }, 700);
+    c.classList.remove('tapped'); void c.offsetWidth; c.classList.add('tapped');
+    setTimeout(function () { c.classList.remove('tapped'); }, 750);
+  }
+  function buzz(e) { try { if (navigator.vibrate && e.target.closest('.channel-card')) navigator.vibrate(12); } catch (err) {} }
+  ['sportsChannelsBlock', 'moviesView'].forEach(function (id) {
+    var el = document.getElementById(id); if (!el) return;
+    el.addEventListener('pointerdown', tap, { passive: true });
+    el.addEventListener('click', buzz);
+  });
+})();
+</script>
+<script>
+/* قائمة اختيار قناة المشاهدة لما تكون للمباراة أكثر من قناة */
+(function () {
+  var CSS = '.pk-bk{position:fixed;inset:0;z-index:10050;background:rgba(3,2,12,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center}' +
+    '.pk-bk.open{display:flex;animation:pkFade .25s ease}' +
+    '.pk{width:100%;max-width:520px;direction:rtl;background:var(--bg-card,#101827);color:var(--text-main,#fff);border:1px solid rgba(168,85,247,.35);border-bottom:0;border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(124,58,237,.35);animation:pkUp .32s cubic-bezier(.22,1,.36,1)}' +
+    '.pk-grip{width:42px;height:4px;border-radius:4px;background:rgba(168,85,247,.45);margin:4px auto 14px}' +
+    '.pk-title{font-size:1.1rem;font-weight:900;text-align:center}.pk-sub{font-size:.8rem;color:var(--text-sub,#94a3b8);text-align:center;margin:4px 0 14px}' +
+    '.pk-list{display:flex;flex-direction:column;gap:10px}' +
+    '.pk-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:1px solid rgba(168,85,247,.3);background:rgba(168,85,247,.08);color:inherit;text-decoration:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),border-color .2s;animation:pkRow .4s both}' +
+    '.pk-row:nth-child(2){animation-delay:.07s}.pk-row:nth-child(3){animation-delay:.14s}.pk-row:nth-child(4){animation-delay:.21s}' +
+    '.pk-row:active{transform:scale(.97);border-color:#c084fc}.pk-row img{width:64px;height:46px;border-radius:10px;object-fit:cover;flex:none}' +
+    '.pk-name{flex:1;font-weight:800;font-size:.95rem}.pk-tag{font-size:.7rem;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(168,85,247,.2);color:#e9d5ff;white-space:nowrap}' +
+    '.pk-tag.strong{background:rgba(52,211,153,.16);color:#6ee7b7}.pk-tag.weak{background:rgba(251,191,36,.16);color:#fcd34d}' +
+    'body.light-mode .pk-tag{color:#6b21a8}body.light-mode .pk-tag.strong{color:#047857}body.light-mode .pk-tag.weak{color:#b45309}' +
+    '.pk-row svg{flex:none;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}' +
+    '@keyframes pkUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}@keyframes pkFade{from{opacity:0}to{opacity:1}}@keyframes pkRow{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+    '@media (prefers-reduced-motion:reduce){.pk,.pk-row,.pk-bk.open{animation:none}}';
+  var bk, list, sub;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function close() { bk.classList.remove('open'); document.body.style.overflow = ''; }
+  function build() {
+    if (bk) return;
+    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    document.body.insertAdjacentHTML('beforeend', '<div class="pk-bk" id="pkBk"><div class="pk"><div class="pk-grip"></div><div class="pk-title">اختر قناة المشاهدة</div><div class="pk-sub" id="pkSub"></div><div class="pk-list" id="pkList"></div></div></div>');
+    bk = document.getElementById('pkBk'); list = document.getElementById('pkList'); sub = document.getElementById('pkSub');
+    bk.addEventListener('click', function (e) { if (e.target === bk) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  }
+  window.openPicker = function (card) {
+    build();
+    var opts = []; try { opts = JSON.parse(decodeURIComponent(card.getAttribute('data-opts'))); } catch (e) {}
+    var t = card.querySelectorAll('.match-event-title .team span');
+    sub.textContent = t.length > 1 ? t[0].textContent + ' × ' + t[1].textContent : '';
+    list.innerHTML = opts.map(function (o) {
+      var q = /ضعيف/.test(o.note) ? 'weak' : /قوي/.test(o.note) ? 'strong' : '';
+      return '<a class="pk-row" href="' + esc(o.link) + '"' + (o.stream ? ' data-stream="' + encodeURIComponent(o.stream) + '" data-title="' + encodeURIComponent(o.name) + '"' : '') + '>' + (o.img ? '<img src="' + esc(o.img) + '" alt="">' : '') +
+        '<span class="pk-name">' + esc(o.name) + '</span>' + (o.note ? '<span class="pk-tag ' + q + '">' + esc(o.note) + '</span>' : '') +
+        '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>';
+    }).join('');
+    Array.prototype.forEach.call(list.querySelectorAll('.pk-row'), function (a) { a.addEventListener('click', function () { setTimeout(close, 250); }); });
+    bk.classList.add('open'); document.body.style.overflow = 'hidden';
+  };
+})();
+</script>
+<script>
+/* تشغيل القنوات عبر مشغل SIRAG الأصلي داخل التطبيق */
+(function () {
+  function msg(t) {
+    var d = document.getElementById('sgMsg');
+    if (!d) { d = document.createElement('div'); d.id = 'sgMsg'; d.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(20,10,40,.95);color:#fff;border:1px solid rgba(168,85,247,.5);padding:10px 18px;border-radius:14px;font-weight:800;font-size:.9rem;z-index:10200;display:none;max-width:90%;text-align:center'; document.body.appendChild(d); }
+    d.textContent = t; d.style.display = 'block'; clearTimeout(d._t); d._t = setTimeout(function () { d.style.display = 'none'; }, 2200);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-stream], a[href^="go:"]'); if (!a) return;
+    e.preventDefault();
+    if (!a.hasAttribute('data-stream')) return msg('هذه القناة غير جاهزة بعد');
+    var url = decodeURIComponent(a.getAttribute('data-stream')), title = decodeURIComponent(a.getAttribute('data-title') || '');
+    var N = window.SiragNative;
+    if (N && a.hasAttribute('data-vod') && N.playVod) N.playVod(url, title);
+    else if (N && N.play) N.play(url, title);
+    else msg('افتح تطبيق SIRAG TV الرسمي لمشاهدة القنوات');
+  }, true);
+})();
+</script>
+<script>
+/* ===== قسم الأفلام والمسلسلات: يقرأ من قاعدة sirag_lib ويشغّل عبر المشغل الأصلي ===== */
+(function () {
+  var DB = 'https://sirag-live-default-rtdb.firebaseio.com/sirag_lib', KEY = 'sirag_lib_cache';
+  var CSS = '.cat-switcher{grid-template-columns:1fr 1fr 1.55fr}.cat-btn{padding:9px 4px;font-size:.76rem;white-space:nowrap}' +
+    '.vod-view{display:none;padding:14px 16px 20px}.vod-view.active{display:block}' +
+    '.vod-search input{width:100%;padding:12px 16px;border-radius:14px;border:1px solid var(--border-purple,rgba(168,85,247,.3));background:var(--bg-card,#101827);color:var(--text-main,#fff);font-size:.92rem;font-family:inherit;outline:none}' +
+    '.vod-search input:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.2)}' +
+    '.vod-chips{display:flex;gap:8px;margin:12px 0}.vod-chips button{padding:7px 16px;border-radius:999px;border:1px solid var(--border-purple,rgba(168,85,247,.3));background:transparent;color:var(--text-sub,#94a3b8);font-weight:800;font-size:.8rem;cursor:pointer;font-family:inherit}' +
+    '.vod-chips button.on{background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff;border-color:transparent}' +
+    '.vod-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}' +
+    '.vod-card{cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.vod-pic{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:#1a1030;border:1px solid var(--border-purple,rgba(168,85,247,.3))}.vod-card:active{transform:scale(.95)}' +
+    '.vod-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
+    '.vod-title{padding:7px 3px 0;color:var(--text-main,#fff);font-size:.74rem;font-weight:800;line-height:1.35;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+    '.vod-badge{position:absolute;top:6px;right:6px;background:rgba(126,34,206,.92);color:#fff;font-size:.62rem;font-weight:900;padding:2px 7px;border-radius:999px}' +
+    '.vod-empty{grid-column:1/-1;text-align:center;color:var(--text-sub,#94a3b8);padding:40px 10px;font-weight:700}' +
+    '.vod-bk{position:fixed;inset:0;z-index:10060;background:rgba(3,2,12,.75);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center}.vod-bk.open{display:flex}' +
+    '.vod-sheet{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;direction:rtl;background:var(--bg-card,#101827);color:var(--text-main,#fff);border:1px solid rgba(168,85,247,.35);border-bottom:0;border-radius:24px 24px 0 0;padding:10px 16px calc(22px + env(safe-area-inset-bottom,0px));animation:vodUp .3s cubic-bezier(.22,1,.36,1)}' +
+    '.vod-grip{width:42px;height:4px;border-radius:4px;background:rgba(168,85,247,.45);margin:4px auto 14px}' +
+    '.vod-head{display:flex;gap:14px;margin-bottom:12px}.vod-head img{width:96px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;flex:none;background:#1a1030}' +
+    '.vod-h{font-size:1.1rem;font-weight:900;line-height:1.5}.vod-meta{color:var(--text-sub,#94a3b8);font-size:.8rem;margin-top:6px}.vod-desc{font-size:.85rem;line-height:1.8;margin:6px 0 14px;color:var(--text-sub,#94a3b8)}' +
+    '.vod-play{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit}' +
+    '.vod-seasons{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.vod-seasons button{flex:none;padding:7px 16px;border-radius:999px;border:1px solid var(--border-purple,rgba(168,85,247,.3));background:transparent;color:var(--text-sub,#94a3b8);font-weight:800;font-size:.8rem;cursor:pointer;font-family:inherit}.vod-seasons button.on{background:#a855f7;color:#fff;border-color:transparent}' +
+    '.vod-ep{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;margin-bottom:8px;border-radius:12px;border:1px solid var(--border-purple,rgba(168,85,247,.3));background:rgba(168,85,247,.08);color:inherit;font-weight:800;font-size:.9rem;cursor:pointer;font-family:inherit;text-align:right}.vod-ep:active{background:rgba(168,85,247,.25)}' +
+    '@keyframes vodUp{from{transform:translateY(50px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.vod-sheet{animation:none}}';
+  var view = document.getElementById('vodView'), items = [], type = 'all', q = '', loaded = false, busy = false, built = false, sheet = null;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var enc = encodeURIComponent, dec = decodeURIComponent;
+  var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+
+  function build() {
+    if (built) return; built = true;
+    view.innerHTML = '<div class="vod-search"><input id="vodQ" type="search" placeholder="🔍 ابحث عن فيلم أو مسلسل..." autocomplete="off"></div>' +
+      '<div class="vod-chips"><button class="on" data-t="all">الكل</button><button data-t="movie">أفلام</button><button data-t="series">مسلسلات</button></div><div class="vod-grid" id="vodGrid"></div>';
+    var qi = document.getElementById('vodQ'), tm;
+    qi.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { q = qi.value.trim().toLowerCase(); render(); }, 150); });
+    view.querySelector('.vod-chips').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; type = b.getAttribute('data-t');
+      Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); render();
+    });
+    document.getElementById('vodGrid').addEventListener('click', function (e) { var c = e.target.closest('.vod-card'); if (c) openItem(c.getAttribute('data-id')); });
+  }
+  function render() {
+    var g = document.getElementById('vodGrid'); if (!g) return;
+    if (!loaded) { g.innerHTML = '<div class="vod-empty">جاري التحميل...</div>'; return; }
+    var list = items.filter(function (it) { return (type === 'all' || it.type === type) && (!q || (it.title + ' ' + (it.genre || '')).toLowerCase().indexOf(q) >= 0); });
+    g.innerHTML = list.length ? list.map(function (it) {
+      return '<div class="vod-card" data-id="' + esc(it.id) + '"><div class="vod-pic"><img loading="lazy" src="' + esc(it.poster) + '" alt=""><span class="vod-badge">' + (it.type === 'series' ? 'مسلسل' : 'فيلم') + '</span></div><div class="vod-title">' + esc(it.title) + '</div></div>';
+    }).join('') : '<div class="vod-empty">' + (items.length ? 'ما لقينا نتيجة لبحثك' : 'ما توجد أفلام أو مسلسلات بعد') + '</div>';
+  }
+  async function load() {
+    if (busy) return; busy = true;
+    var cache = null; try { cache = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (cache && cache.items && !loaded) { items = cache.items; loaded = true; render(); }
+    try {
+      var v = await (await fetch(DB + '/version.json', { cache: 'no-store' })).json();
+      if (!(cache && cache.items && cache.v === v)) {
+        var data = (await (await fetch(DB + '/items.json', { cache: 'no-store' })).json()) || {};
+        items = Object.keys(data).map(function (k) { var d = data[k] || {}; d.id = k; return d; }).filter(function (d) { return d.title; })
+          .sort(function (a, b) { return (b.created || 0) - (a.created || 0); });
+        try { localStorage.setItem(KEY, JSON.stringify({ v: v, items: items })); } catch (e) {}
+      }
+      loaded = true;
+    } catch (e) {
+      if (!loaded) { loaded = true; render(); document.getElementById('vodGrid').innerHTML = '<div class="vod-empty">تعذّر تحميل المكتبة، تحقق من الإنترنت</div>'; busy = false; return; }
+    }
+    busy = false; render();
+  }
+  function playUrl(url, title) {
+    var a = document.createElement('a'); a.href = '#'; a.style.display = 'none';
+    a.setAttribute('data-vod', '1'); a.setAttribute('data-stream', enc(url)); a.setAttribute('data-title', enc(title)); document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+  }
+  function closeSheet() { sheet.classList.remove('open'); document.body.style.overflow = ''; }
+  function openItem(id) {
+    var it = items.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+    if (!sheet) {
+      sheet = document.createElement('div'); sheet.className = 'vod-bk'; sheet.innerHTML = '<div class="vod-sheet"><div class="vod-grip"></div><div class="vod-body"></div></div>'; document.body.appendChild(sheet);
+      sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+    }
+    var body = sheet.querySelector('.vod-body');
+    var head = '<div class="vod-head"><img src="' + esc(it.poster) + '" alt=""><div><div class="vod-h">' + esc(it.title) + '</div><div class="vod-meta">' +
+      [it.type === 'series' ? 'مسلسل' : 'فيلم', it.year, it.genre].filter(Boolean).map(esc).join(' • ') + '</div></div></div>' + (it.desc ? '<p class="vod-desc">' + esc(it.desc) + '</p>' : '');
+    if (it.type !== 'series') {
+      body.innerHTML = head + '<button class="vod-play" data-u="' + enc(it.url || '') + '">▶ مشاهدة الآن</button>';
+      body.querySelector('.vod-play').onclick = function () { if (it.url) { closeSheet(); playUrl(it.url, it.title); } };
+    } else {
+      var eps = it.episodes ? Object.keys(it.episodes).map(function (k) { return it.episodes[k]; }) : [], seasons = [];
+      eps.forEach(function (e) { e.s = +e.s || 1; if (seasons.indexOf(e.s) < 0) seasons.push(e.s); }); seasons.sort(function (a, b) { return a - b; });
+      var cur = seasons[0] || 1;
+      var draw = function () {
+        body.innerHTML = head + (seasons.length > 1 ? '<div class="vod-seasons">' + seasons.map(function (s) { return '<button data-s="' + s + '"' + (s === cur ? ' class="on"' : '') + '>الموسم ' + s + '</button>'; }).join('') + '</div>' : '') +
+          (eps.filter(function (e) { return e.s === cur; }).map(function (e, i) { return '<button class="vod-ep" data-i="' + eps.indexOf(e) + '"><span>' + esc(e.t) + '</span><span>▶</span></button>'; }).join('') || '<div class="vod-empty">ما توجد حلقات بعد</div>');
+        Array.prototype.forEach.call(body.querySelectorAll('.vod-seasons button'), function (b) { b.onclick = function () { cur = +b.getAttribute('data-s'); draw(); }; });
+        Array.prototype.forEach.call(body.querySelectorAll('.vod-ep'), function (b) { b.onclick = function () { var e = eps[+b.getAttribute('data-i')]; closeSheet(); playUrl(e.u, it.title + ' - ' + e.t); }; });
+      };
+      draw();
+    }
+    sheet.classList.add('open'); document.body.style.overflow = 'hidden';
+  }
+  window.SiragVod = { show: function () { build(); render(); load(); } };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet && sheet.classList.contains('open')) closeSheet(); });
+})();
+</script>
+<script>
+/* إشعار التحديث: يقارن نسخة التطبيق بآخر نسخة منشورة ويعرض زر التحديث */
+(function () {
+  var N = window.SiragNative; if (!N || !N.versionCode) return;
+  var APK = 'https://github.com/srag213/sirag-player/releases/latest/download/SIRAG-TV.apk', SNOOZE = 'sirag_upd_snooze';
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+  function show(latest) {
+    if (document.getElementById('updBox')) return;
+    var d = document.createElement('div'); d.id = 'updBox';
+    d.style.cssText = 'position:fixed;inset:0;z-index:10300;background:rgba(3,2,12,.78);display:flex;align-items:center;justify-content:center;padding:24px;direction:rtl';
+    d.innerHTML = '<div style="background:#120a26;border:1px solid rgba(168,85,247,.5);border-radius:20px;padding:22px 20px;max-width:340px;width:100%;text-align:center;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.7)">' +
+      '<div style="font-size:1.15rem;font-weight:900;margin-bottom:8px">🚀 يتوفر تحديث جديد</div>' +
+      '<div style="font-size:.88rem;color:#cbd5e1;line-height:1.8;margin-bottom:16px">حدّث التطبيق حتى تحصل على آخر الميزات والتحسينات.</div>' +
+      '<button id="updGo" style="width:100%;padding:12px;border:0;border-radius:12px;background:#a855f7;color:#fff;font-weight:900;font-size:.95rem;margin-bottom:8px">تحديث الآن</button>' +
+      '<button id="updLater" style="width:100%;padding:10px;border:0;border-radius:12px;background:transparent;color:#94a3b8;font-weight:800;font-size:.85rem">لاحقاً</button></div>';
+    document.body.appendChild(d);
+    document.getElementById('updGo').onclick = function () { window.location.href = APK; };
+    document.getElementById('updLater').onclick = function () { ls(SNOOZE, String(Date.now())); d.remove(); };
+  }
+  if (Date.now() - (+ls(SNOOZE) || 0) < 6 * 3600 * 1000) return;
+  var cur = +N.versionCode();
+  fetch('https://api.github.com/repos/srag213/sirag-player/releases/latest').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    var m = j && /versionCode:\s*(\d+)/.exec(j.body || ''); if (m && +m[1] > cur) show(+m[1]);
+  }).catch(function () {});
+})();
+</script>
+<script>
+/* SIRAG TV PWA: keep Firebase, streams and external requests network-driven. */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+      .catch(function (err) { console.warn('SIRAG PWA registration failed:', err); });
+  });
+}
+</script>
+</body>
+</html>
