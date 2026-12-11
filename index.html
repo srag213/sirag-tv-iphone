@@ -510,7 +510,7 @@ function renderChannelsFromConfig() {
         <div class="section-title">${grp}</div>
         <div class="${gridCls}">
           ${list.map(ch => `
-            <a href="${ch.link}" class="channel-card"${ch.streamUrl ? ` data-stream="${encodeURIComponent(ch.streamUrl)}" data-title="${encodeURIComponent(ch.name || '')}"` : ''}>
+            <a href="${ch.link || '#'}" class="channel-card"${(ch.streamUrl || /^https?:\/\//i.test(ch.link || '')) ? ` data-stream="${encodeURIComponent(ch.streamUrl || ch.link)}" data-title="${encodeURIComponent(ch.name || '')}"` : ''}>
               <img class="channel-img" src="${ch.img || ''}" alt="${ch.name}">
               <div class="channel-name">${ch.name}</div>
             </a>
@@ -1196,22 +1196,94 @@ initMatches();
 })();
 </script>
 <script>
-/* تشغيل القنوات عبر مشغل SIRAG الأصلي داخل التطبيق */
+/* مشغل ويب لنسخة iPhone مع الإبقاء على الجسر الأصلي إن وُجد */
 (function () {
-  function msg(t) {
-    var d = document.getElementById('sgMsg');
-    if (!d) { d = document.createElement('div'); d.id = 'sgMsg'; d.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(20,10,40,.95);color:#fff;border:1px solid rgba(168,85,247,.5);padding:10px 18px;border-radius:14px;font-weight:800;font-size:.9rem;z-index:10200;display:none;max-width:90%;text-align:center'; document.body.appendChild(d); }
-    d.textContent = t; d.style.display = 'block'; clearTimeout(d._t); d._t = setTimeout(function () { d.style.display = 'none'; }, 2200);
+  var style = document.createElement('style');
+  style.textContent = `
+    #siragWebPlayer{position:fixed;inset:0;z-index:30000;background:#000;display:none;flex-direction:column;justify-content:center;align-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);direction:rtl}
+    #siragWebPlayer.active{display:flex}
+    #siragWebPlayer .swp-head{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;left:14px;z-index:3;display:flex;align-items:center;justify-content:space-between;color:#fff}
+    #siragWebPlayer .swp-title{font-size:1rem;font-weight:900;text-shadow:0 2px 8px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:12px}
+    #siragWebPlayer .swp-close,#siragWebPlayer .swp-full{border:1px solid rgba(192,132,252,.55);background:rgba(15,23,42,.82);color:#fff;border-radius:12px;padding:10px 14px;font:900  .9rem 'Tajawal',sans-serif}
+    #siragWebPlayer video{width:100%;height:auto;max-height:100%;background:#000;object-fit:contain}
+    #siragWebPlayer .swp-controls{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);left:14px;right:14px;display:flex;justify-content:center;z-index:3}
+    #siragWebPlayer .swp-status{position:absolute;top:50%;left:20px;right:20px;transform:translateY(-50%);text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none}
+  `;
+  document.head.appendChild(style);
+
+  var player = document.createElement('div');
+  player.id = 'siragWebPlayer';
+  player.innerHTML = '<div class="swp-head"><div class="swp-title" id="swpTitle">SIRAG TV</div><button type="button" class="swp-close" id="swpClose">✕ إغلاق</button></div><video id="swpVideo" controls playsinline webkit-playsinline preload="metadata"></video><div class="swp-status" id="swpStatus">جاري تشغيل البث...</div><div class="swp-controls"><button type="button" class="swp-full" id="swpFull">⛶ ملء الشاشة</button></div>';
+  document.body.appendChild(player);
+
+  var video = document.getElementById('swpVideo');
+  var status = document.getElementById('swpStatus');
+  function closePlayer() {
+    try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
+    player.classList.remove('active');
+    document.body.style.overflow = '';
+    status.textContent = '';
   }
+  function openPlayer(url, title) {
+    if (!url || !/^https?:\/\//i.test(url)) {
+      msg('رابط البث غير صالح أو غير متوفر');
+      return;
+    }
+    document.getElementById('swpTitle').textContent = title || 'SIRAG TV';
+    player.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    status.textContent = 'جاري تشغيل البث...';
+    video.onerror = function () {
+      status.textContent = 'تعذّر تشغيل هذا الرابط. تحقق من الرابط أو توافق صيغة البث.';
+    };
+    video.onplaying = function () { status.textContent = ''; };
+    video.onwaiting = function () { status.textContent = 'جاري تحميل البث...'; };
+    video.src = url;
+    video.load();
+    var playPromise = video.play();
+    if (playPromise && playPromise.catch) {
+      playPromise.catch(function () {
+        status.textContent = 'اضغط زر التشغيل داخل المشغل لبدء البث';
+      });
+    }
+  }
+  document.getElementById('swpClose').addEventListener('click', closePlayer);
+  document.getElementById('swpFull').addEventListener('click', function () {
+    try {
+      if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      else if (video.requestFullscreen) video.requestFullscreen();
+    } catch (e) {}
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && player.classList.contains('active')) closePlayer();
+  });
+
+  function msg(t) {
+    var d = document.getElementById('siragPlayerMsg');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'siragPlayerMsg';
+      d.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:12px 18px;border:1px solid #a855f7;border-radius:14px;font-weight:800;font-size:.9rem;z-index:30200;display:none;max-width:90%;text-align:center';
+      document.body.appendChild(d);
+    }
+    d.textContent = t; d.style.display = 'block';
+    clearTimeout(d._t); d._t = setTimeout(function () { d.style.display = 'none'; }, 2200);
+  }
+
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[data-stream], a[href^="go:"]'); if (!a) return;
+    var a = e.target.closest && e.target.closest('a[data-stream], a[href^="go:"]');
+    if (!a) return;
     e.preventDefault();
     if (!a.hasAttribute('data-stream')) return msg('هذه القناة غير جاهزة بعد');
-    var url = decodeURIComponent(a.getAttribute('data-stream')), title = decodeURIComponent(a.getAttribute('data-title') || '');
+    var raw = a.getAttribute('data-stream') || '';
+    var url = raw;
+    try { url = decodeURIComponent(raw); } catch (err) {}
+    var rawTitle = a.getAttribute('data-title') || '';
+    var title = rawTitle;
+    try { title = decodeURIComponent(rawTitle); } catch (err) {}
     var N = window.SiragNative;
     if (N && a.hasAttribute('data-vod') && N.playVod) N.playVod(url, title);
     else if (N && N.play) N.play(url, title);
-    else msg('افتح تطبيق SIRAG TV الرسمي لمشاهدة القنوات');
+    else openPlayer(url, title);
   }, true);
 })();
 </script>
