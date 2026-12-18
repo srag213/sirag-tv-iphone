@@ -1196,247 +1196,370 @@ initMatches();
 })();
 </script>
 <script>
-/* SIRAG PLAYER PRO — مشغل موحّد للموقع على iPhone وAndroid والكمبيوتر */
+/* SIRAG PLAYER — مشغّل SIRAG TV للموقع (مبني للآيفون أولاً، ويشتغل على أندرويد والكمبيوتر) */
 (function () {
-  var css = `
-    #siragWebPlayer{position:fixed;inset:0;z-index:30000;background:#05070d;color:#fff;display:none;flex-direction:column;direction:rtl;font-family:'Tajawal',sans-serif;overflow:hidden}
-    #siragWebPlayer.active{display:flex}
-    #siragWebPlayer .sp-top{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:linear-gradient(180deg,#111827,#080d16);border-bottom:1px solid rgba(168,85,247,.28);padding-top:env(safe-area-inset-top)}
-    #siragWebPlayer .sp-brand{display:flex;align-items:center;gap:9px;min-width:0}
-    #siragWebPlayer .sp-mark{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#c084fc,#7e22ce);box-shadow:0 0 16px #7e22ce66;font:900 14px 'Chakra Petch',sans-serif}
-    #siragWebPlayer .sp-brandtxt{min-width:0}
-    #siragWebPlayer .sp-brandtxt b{display:block;font:900 13px 'Chakra Petch','Tajawal',sans-serif;letter-spacing:1px;color:#e9d5ff}
-    #siragWebPlayer .sp-title{display:block;max-width:min(65vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#cbd5e1;margin-top:1px}
-    #siragWebPlayer button,#siragWebPlayer select{font-family:'Tajawal',sans-serif}
-    #siragWebPlayer .sp-iconbtn{width:38px;height:38px;border:1px solid rgba(192,132,252,.32);border-radius:12px;background:#ffffff0d;color:#fff;font-size:18px;font-weight:900}
-    #siragWebPlayer .sp-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
-    #siragWebPlayer video{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;background:#000;outline:0}
-    #siragWebPlayer .sp-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-    #siragWebPlayer .sp-spinner{width:48px;height:48px;border:3px solid #ffffff26;border-top-color:#c084fc;border-radius:50%;animation:spSpin .8s linear infinite;display:none}
-    #siragWebPlayer.loading .sp-spinner{display:block}
-    @keyframes spSpin{to{transform:rotate(360deg)}}
-    #siragWebPlayer .sp-status{position:absolute;left:18px;right:18px;bottom:18px;text-align:center;color:#fff;font-size:13px;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none}
-    #siragWebPlayer .sp-error{color:#fecaca;background:#7f1d1d99;padding:10px 12px;border:1px solid #ef444466;border-radius:12px}
-    #siragWebPlayer .sp-controls{flex:none;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#0b1020,#080d16);border-top:1px solid rgba(168,85,247,.25);transition:opacity .2s}
-    #siragWebPlayer .sp-progressrow{display:flex;align-items:center;gap:9px;margin-bottom:12px;direction:ltr}
-    #siragWebPlayer .sp-time{font:700 11px 'Chakra Petch',sans-serif;color:#cbd5e1;min-width:38px;text-align:center}
-    #siragWebPlayer input[type=range]{accent-color:#a855f7;min-width:0}
-    #siragWebPlayer .sp-progress{width:100%;height:5px}
-    #siragWebPlayer .sp-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    #siragWebPlayer .sp-actions button{min-width:42px;height:40px;padding:0 10px;border:1px solid #a855f744;border-radius:12px;background:#a855f714;color:#f3e8ff;font-size:15px;font-weight:900}
-    #siragWebPlayer .sp-actions .sp-play{width:48px;height:44px;background:linear-gradient(135deg,#a855f7,#6b21a8);border-color:#d8b4fe88;font-size:19px;box-shadow:0 0 16px #9333ea55}
-    #siragWebPlayer .sp-quality{max-width:92px;height:40px;border:1px solid #a855f744;border-radius:12px;background:#111827;color:#f3e8ff;padding:0 7px;font-size:12px;font-weight:800}
-    #siragWebPlayer .sp-vol{width:70px;height:4px}
-    #siragWebPlayer .sp-hint{font-size:10px;color:#64748b;text-align:center;margin-top:9px}
-    #siragWebPlayer.hide-controls .sp-controls{opacity:0;pointer-events:none}
-    #siragWebPlayer:fullscreen{background:#000}
-    #siragWebPlayer:fullscreen .sp-top{display:none}
-    #siragWebPlayer:fullscreen .sp-controls{padding-bottom:18px}
-    @media(max-width:430px){#siragWebPlayer .sp-vol{display:none}#siragWebPlayer .sp-actions{gap:5px}#siragWebPlayer .sp-actions button{min-width:38px;padding:0 7px}}
-    @media(orientation:landscape){#siragWebPlayer .sp-top{height:46px}#siragWebPlayer .sp-controls{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
-  `;
+  /* إذا عندك Cloudflare Worker للبروكسي (ملف worker-proxy.js) ضع رابطه هنا، مثال:
+     'https://sirag-proxy.اسمك.workers.dev/?u='
+     يحتاجه فقط للقنوات اللي رابطها يبدأ بـ http لأن سفاري يمنعها داخل موقع https */
+  var SIRAG_PROXY = '';
+  var HLS_JS = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js';
+  var MPEGTS_JS = 'https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.js';
+
+  var css = [
+    '#siragWebPlayer{position:fixed;inset:0;z-index:30000;background:#000;color:#fff;display:none;direction:rtl;font-family:Tajawal,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}',
+    '#siragWebPlayer.active{display:block}',
+    '#siragWebPlayer.rot{inset:auto;top:0;left:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);transform:translateX(100dvw) rotate(90deg)}',
+    '#siragWebPlayer video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain;outline:0}',
+    '#siragWebPlayer .sp-top,#siragWebPlayer .sp-mid,#siragWebPlayer .sp-bottom{transition:opacity .25s}',
+    '#siragWebPlayer.hide .sp-top,#siragWebPlayer.hide .sp-mid,#siragWebPlayer.hide .sp-bottom{opacity:0;pointer-events:none}',
+    '#siragWebPlayer.locked .sp-top,#siragWebPlayer.locked .sp-mid,#siragWebPlayer.locked .sp-bottom{opacity:0;pointer-events:none}',
+    '#siragWebPlayer .sp-top{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 12px 28px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(0,0,0,.78),transparent)}',
+    '#siragWebPlayer .sp-title{flex:1;min-width:90px;font-weight:900;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '#siragWebPlayer .sp-pill{height:36px;padding:0 13px;border-radius:12px;border:1px solid rgba(168,85,247,.55);background:rgba(76,29,149,.55);color:#fff;font:800 13px Tajawal,sans-serif;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
+    '#siragWebPlayer .sp-pill:active{background:rgba(124,58,237,.8)}',
+    '#siragWebPlayer select.sp-pill{-webkit-appearance:none;appearance:none;max-width:96px;padding:0 10px}',
+    '#siragWebPlayer .sp-live{display:none;height:36px;padding:0 13px;border-radius:12px;background:#dc2626;font:900 13px Tajawal,sans-serif;align-items:center;gap:6px}',
+    '#siragWebPlayer.live .sp-live{display:inline-flex}',
+    '#siragWebPlayer .sp-mid{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:26px;direction:ltr}',
+    '#siragWebPlayer .sp-mid button{width:54px;height:54px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:22px;display:grid;place-items:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}',
+    '#siragWebPlayer .sp-mid .sp-play{width:68px;height:68px;background:#fff;color:#111;font-size:28px}',
+    '#siragWebPlayer.live .sp-seek{display:none}',
+    '#siragWebPlayer .sp-nav[hidden]{display:none}',
+    '#siragWebPlayer .sp-bottom{position:absolute;left:0;right:0;bottom:0;padding:26px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.82),transparent)}',
+    '#siragWebPlayer .sp-prow{display:flex;align-items:center;gap:9px;direction:ltr;margin-bottom:10px}',
+    '#siragWebPlayer.live .sp-prow{display:none}',
+    '#siragWebPlayer .sp-time{font:700 12px sans-serif;color:#e2e8f0;min-width:40px;text-align:center}',
+    '#siragWebPlayer input[type=range]{accent-color:#a855f7;min-width:0}',
+    '#siragWebPlayer .sp-progress{flex:1;height:5px}',
+    '#siragWebPlayer .sp-acts{display:flex;align-items:center;justify-content:space-between;gap:8px}',
+    '#siragWebPlayer .sp-acts .sp-pill{flex:1;min-width:0;padding:0 6px}',
+    '#siragWebPlayer .sp-spin{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border:3px solid rgba(255,255,255,.2);border-top-color:#c084fc;border-radius:50%;animation:spSpin .8s linear infinite;display:none;pointer-events:none}',
+    '#siragWebPlayer.loading .sp-spin{display:block}',
+    '@keyframes spSpin{to{transform:rotate(360deg)}}',
+    '#siragWebPlayer .sp-status{position:absolute;left:16px;right:16px;bottom:calc(110px + env(safe-area-inset-bottom));text-align:center;font-size:13px;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none}',
+    '#siragWebPlayer .sp-status.err{color:#fecaca;background:rgba(127,29,29,.8);border:1px solid rgba(239,68,68,.45);border-radius:12px;padding:10px 12px;line-height:1.7}',
+    '#siragWebPlayer .sp-big{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#111;font-size:36px;display:none}',
+    '#siragWebPlayer .sp-big.on{display:grid;place-items:center}',
+    '#siragWebPlayer .sp-unlock{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));display:none;width:46px;height:46px;border-radius:50%;border:1px solid rgba(168,85,247,.6);background:rgba(76,29,149,.7);color:#fff;font-size:20px}',
+    '#siragWebPlayer.locked .sp-unlock{display:grid;place-items:center}',
+    '#siragWebPlayer .sp-eps{position:absolute;inset:0;background:rgba(3,2,12,.82);display:none;align-items:flex-end;justify-content:center}',
+    '#siragWebPlayer .sp-eps.open{display:flex}',
+    '#siragWebPlayer .sp-epsbox{width:100%;max-width:520px;max-height:75%;overflow-y:auto;background:#120a26;border:1px solid rgba(168,85,247,.4);border-bottom:0;border-radius:22px 22px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}',
+    '#siragWebPlayer .sp-epsbox h4{font-size:15px;font-weight:900;text-align:center;margin-bottom:10px}',
+    '#siragWebPlayer .sp-ep{display:block;width:100%;text-align:right;padding:12px 14px;margin-bottom:7px;border-radius:12px;border:1px solid rgba(168,85,247,.3);background:rgba(168,85,247,.08);color:#fff;font:800 14px Tajawal,sans-serif}',
+    '#siragWebPlayer .sp-ep.cur{background:linear-gradient(135deg,#a855f7,#7e22ce);border-color:transparent}',
+    '@media(orientation:landscape){#siragWebPlayer:not(.rot) .sp-mid{gap:34px}}'
+  ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var root = document.createElement('section');
   root.id = 'siragWebPlayer';
   root.setAttribute('aria-label', 'SIRAG PLAYER');
   root.innerHTML =
-    '<div class="sp-top"><div class="sp-brand"><div class="sp-mark">S</div><div class="sp-brandtxt"><b>SIRAG PLAYER</b><span class="sp-title" id="spTitle">مشاهدة الآن</span></div></div><button type="button" class="sp-iconbtn" id="spClose" aria-label="إغلاق">✕</button></div>' +
-    '<div class="sp-stage" id="spStage"><video id="spVideo" playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video><div class="sp-center"><div class="sp-spinner"></div></div><div class="sp-status" id="spStatus">جاري تجهيز البث...</div></div>' +
-    '<div class="sp-controls" id="spControls"><div class="sp-progressrow"><span class="sp-time" id="spCurrent">00:00</span><input class="sp-progress" id="spProgress" type="range" min="0" max="1000" value="0" aria-label="تقدم الفيديو"><span class="sp-time" id="spDuration">LIVE</span></div>' +
-    '<div class="sp-actions"><button type="button" class="sp-play" id="spPlay" aria-label="تشغيل أو إيقاف">▶</button><button type="button" id="spMute" aria-label="كتم الصوت">🔊</button><input class="sp-vol" id="spVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت"><select class="sp-quality" id="spQuality" aria-label="جودة البث"><option value="-1">تلقائي</option></select><button type="button" id="spReload" aria-label="إعادة التحميل">↻</button><button type="button" id="spFull" aria-label="ملء الشاشة">⛶</button></div><div class="sp-hint">SIRAG TV • مشاهدة بجودة متكيفة حسب مصدر البث</div></div>';
+    '<video id="spVideo" playsinline webkit-playsinline preload="auto"></video>' +
+    '<div class="sp-spin"></div><button type="button" class="sp-big" id="spBig" aria-label="تشغيل">▶</button>' +
+    '<div class="sp-status" id="spStatus"></div>' +
+    '<div class="sp-top">' +
+      '<button type="button" class="sp-pill" id="spClose" aria-label="رجوع">→</button>' +
+      '<div class="sp-title" id="spTitle">SIRAG TV</div>' +
+      '<span class="sp-live"><i style="width:8px;height:8px;border-radius:50%;background:#fff;display:inline-block"></i>مباشر</span>' +
+      '<select class="sp-pill" id="spQuality" aria-label="الجودة" hidden><option value="-1">الجودة</option></select>' +
+      '<button type="button" class="sp-pill" id="spAspect">الشاشة</button>' +
+      '<button type="button" class="sp-pill" id="spEpsBtn" hidden>الحلقات</button>' +
+      '<button type="button" class="sp-pill" id="spLock">قفل</button>' +
+    '</div>' +
+    '<div class="sp-mid">' +
+      '<button type="button" class="sp-nav" id="spPrev" aria-label="السابقة" hidden>⏮</button>' +
+      '<button type="button" class="sp-seek" id="spBack" aria-label="رجوع 10 ثواني">⟲</button>' +
+      '<button type="button" class="sp-play" id="spPlay" aria-label="تشغيل أو إيقاف">▶</button>' +
+      '<button type="button" class="sp-seek" id="spFwd" aria-label="تقديم 10 ثواني">⟳</button>' +
+      '<button type="button" class="sp-nav" id="spNext" aria-label="التالية" hidden>⏭</button>' +
+    '</div>' +
+    '<div class="sp-bottom">' +
+      '<div class="sp-prow"><span class="sp-time" id="spCur">00:00</span><input class="sp-progress" id="spProgress" type="range" min="0" max="1000" value="0" aria-label="التقدم"><span class="sp-time" id="spDur">00:00</span></div>' +
+      '<div class="sp-acts">' +
+        '<button type="button" class="sp-pill" id="spMute">🔊 الصوت</button>' +
+        '<button type="button" class="sp-pill" id="spPip">صورة</button>' +
+        '<button type="button" class="sp-pill" id="spRot">تدوير</button>' +
+        '<button type="button" class="sp-pill" id="spFull">ملء الشاشة</button>' +
+        '<button type="button" class="sp-pill" id="spReload">إعادة</button>' +
+      '</div>' +
+    '</div>' +
+    '<button type="button" class="sp-unlock" id="spUnlock" aria-label="فتح القفل">🔓</button>' +
+    '<div class="sp-eps" id="spEps"><div class="sp-epsbox"><h4>الحلقات</h4><div id="spEpsList"></div></div></div>';
   document.body.appendChild(root);
 
-  var video = document.getElementById('spVideo');
-  var status = document.getElementById('spStatus');
-  var progress = document.getElementById('spProgress');
-  var quality = document.getElementById('spQuality');
-  var hls = null, currentUrl = '', currentTitle = '', hideTimer = null, isLive = false;
+  function $(id) { return document.getElementById(id); }
+  var video = $('spVideo'), statusEl = $('spStatus'), progress = $('spProgress'), quality = $('spQuality');
+  var hls = null, mp = null, chain = [], ci = 0, watch = null, hideTimer = null, active = false, gen = 0;
+  var list = { urls: [], titles: [], i: 0 }, live = false, aspect = 0, mixed = false, wake = null, hlsErr = 0;
+  var scriptP = {};
 
-  function setStatus(text, error) {
-    status.textContent = text || '';
-    status.classList.toggle('sp-error', !!error);
-  }
+  function setStatus(t, err) { statusEl.textContent = t || ''; statusEl.className = 'sp-status' + (err ? ' err' : ''); }
   function setLoading(on) { root.classList.toggle('loading', !!on); }
-  function fmt(sec) {
-    if (!isFinite(sec) || sec < 0) return '00:00';
-    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
-    return h ? String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0') : String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  function fmt(s) {
+    if (!isFinite(s) || s < 0) return '00:00';
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = Math.floor(s % 60), p = function (n) { return String(n).padStart(2, '0'); };
+    return h ? p(h) + ':' + p(m) + ':' + p(x) : p(m) + ':' + p(x);
   }
-  function destroyHls() {
-    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
-    try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
-    quality.innerHTML = '<option value="-1">تلقائي</option>';
-  }
-  function closePlayer() {
-    clearTimeout(hideTimer);
-    destroyHls();
-    root.classList.remove('active','loading','hide-controls');
-    document.body.style.overflow = '';
-    setStatus('');
-    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
-  }
-  function showControls() {
-    root.classList.remove('hide-controls');
-    clearTimeout(hideTimer);
-    if (!video.paused) hideTimer = setTimeout(function(){ root.classList.add('hide-controls'); }, 3800);
-  }
-  function loadHlsLibrary(done) {
-    if (window.Hls) return done();
-    if (window.__siragHlsLoading) { window.__siragHlsLoading.then(done).catch(function(){}); return; }
-    window.__siragHlsLoading = new Promise(function(resolve,reject) {
-      var sc = document.createElement('script');
-      sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js';
-      sc.onload = resolve; sc.onerror = reject; document.head.appendChild(sc);
-    });
-    window.__siragHlsLoading.then(done).catch(function(){
-      setLoading(false); setStatus('تعذّر تحميل محرك HLS. تحقق من اتصال الإنترنت.', true);
-    });
-  }
-  function startVideo(url) {
-    destroyHls();
-    setLoading(true); setStatus('جاري الاتصال بالبث...');
-    var isHls = /\.m3u8(?:$|[?#])/i.test(url) || /m3u8/i.test(url);
-    if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = url;
-      video.load();
-      var p = video.play();
-      if (p && p.catch) p.catch(function(){ setLoading(false); setStatus('اضغط زر التشغيل لبدء المشاهدة'); });
-      return;
-    }
-    if (isHls) {
-      loadHlsLibrary(function() {
-        if (!window.Hls || !window.Hls.isSupported()) {
-          video.src = url; video.load();
-          var p = video.play(); if (p && p.catch) p.catch(function(){setLoading(false);setStatus('اضغط زر التشغيل لبدء المشاهدة');});
-          return;
-        }
-        hls = new window.Hls({ enableWorker:true, lowLatencyMode:true, backBufferLength:30, maxBufferLength:30 });
-        hls.attachMedia(video);
-        hls.on(window.Hls.Events.MEDIA_ATTACHED, function(){ hls.loadSource(url); });
-        hls.on(window.Hls.Events.MANIFEST_PARSED, function() {
-          quality.innerHTML = '<option value="-1">تلقائي</option>';
-          (hls.levels || []).forEach(function(level, i) {
-            var o = document.createElement('option'); o.value = String(i);
-            o.textContent = level.height ? level.height + 'p' : Math.round((level.bitrate || 0)/1000) + 'k';
-            quality.appendChild(o);
-          });
-          var p = video.play(); if (p && p.catch) p.catch(function(){setLoading(false);setStatus('اضغط زر التشغيل لبدء المشاهدة');});
-        });
-        hls.on(window.Hls.Events.ERROR, function(event, data) {
-          if (!data || !data.fatal) return;
-          if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
-            setStatus('انقطع الاتصال. جارٍ إعادة محاولة البث...', true);
-            try { hls.startLoad(); } catch(e) {}
-          } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
-            try { hls.recoverMediaError(); } catch(e) { setStatus('تعذّر استعادة تشغيل الفيديو.', true); }
-          } else {
-            setLoading(false); setStatus('تعذّر تشغيل هذا المصدر. قد يكون الرابط متوقفاً أو يتطلب صلاحية وصول.', true);
-            try { hls.destroy(); } catch(e) {}
-          }
-        });
-      });
-      return;
-    }
-    video.src = url; video.load();
-    var playPromise = video.play();
-    if (playPromise && playPromise.catch) playPromise.catch(function(){setLoading(false);setStatus('اضغط زر التشغيل لبدء المشاهدة');});
-  }
-  function openPlayer(url, title) {
-    if (!url || !/^https?:\/\//i.test(url)) {
-      showMessage('رابط البث غير صالح أو غير متوفر'); return;
-    }
-    currentUrl = url; currentTitle = title || 'SIRAG TV';
-    document.getElementById('spTitle').textContent = currentTitle;
-    root.classList.add('active'); root.classList.remove('hide-controls');
-    document.body.style.overflow = 'hidden';
-    isLive = /\.m3u8(?:$|[?#])/i.test(url) || /live/i.test(url);
-    progress.disabled = isLive;
-    progress.value = '0';
-    document.getElementById('spDuration').textContent = isLive ? 'LIVE' : '00:00';
-    startVideo(url); showControls();
-  }
-  function showMessage(t) {
-    var d = document.getElementById('siragPlayerMsg');
+  function toast(t) {
+    var d = $('siragPlayerMsg');
     if (!d) {
       d = document.createElement('div'); d.id = 'siragPlayerMsg';
       d.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:12px 18px;border:1px solid #a855f7;border-radius:14px;font-weight:800;font-size:.9rem;z-index:30200;max-width:90%;text-align:center';
       document.body.appendChild(d);
     }
-    d.textContent = t; d.style.display = 'block';
-    clearTimeout(d._t); d._t = setTimeout(function(){d.style.display='none';},2600);
+    d.textContent = t; d.style.display = 'block'; clearTimeout(d._t); d._t = setTimeout(function () { d.style.display = 'none'; }, 2800);
   }
-  document.getElementById('spClose').addEventListener('click', closePlayer);
-  document.getElementById('spPlay').addEventListener('click', function(){
-    if (video.paused) { var p=video.play(); if(p&&p.catch)p.catch(function(){setStatus('تعذّر بدء التشغيل. اضغط مرة أخرى أو تحقق من الرابط.',true);}); }
-    else video.pause(); showControls();
-  });
-  document.getElementById('spMute').addEventListener('click', function(){
-    video.muted = !video.muted; this.textContent = video.muted ? '🔇' : '🔊'; showControls();
-  });
-  document.getElementById('spVolume').addEventListener('input', function(){video.volume=Number(this.value);video.muted=video.volume===0;document.getElementById('spMute').textContent=video.muted?'🔇':'🔊';});
-  quality.addEventListener('change', function(){if(hls)hls.currentLevel=Number(this.value);});
-  document.getElementById('spReload').addEventListener('click', function(){if(currentUrl)startVideo(currentUrl);showControls();});
-  document.getElementById('spFull').addEventListener('click', function(){
+  function loadScript(src, glob, cb) {
+    if (window[glob]) return cb(true);
+    if (!scriptP[src]) scriptP[src] = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+    scriptP[src].then(function () { cb(!!window[glob]); }, function () { delete scriptP[src]; cb(false); });
+  }
+
+  /* ---------- اختيار الروابط والمحرّك ---------- */
+  function kindOf(u) {
+    var p = u.split('#')[0].split('?')[0].toLowerCase();
+    if (/\.m3u8$/.test(p) || /m3u8/.test(u.toLowerCase())) return 'hls';
+    if (/\.ts$/.test(p)) return 'ts';
+    return 'file';
+  }
+  function chainFor(u) {
+    var out = [], res = [], secure = location.protocol === 'https:';
+    mixed = secure && /^http:\/\//i.test(u);
+    // روابط Xtream الحية (…/live/user/pass/123.ts) لها نسخة HLS بنفس الرقم، وهي الأنسب للآيفون
+    var m = /^(https?:\/\/[^?#]*\/live\/[^\/?#]+\/[^\/?#]+\/\d+)\.ts([?#].*)?$/i.exec(u);
+    if (m) out.push(m[1] + '.m3u8' + (m[2] || ''));
+    out.push(u);
+    out.forEach(function (x) {
+      if (secure && /^http:\/\//i.test(x)) {
+        if (SIRAG_PROXY) res.push(SIRAG_PROXY + encodeURIComponent(x));
+        else res.push(x.replace(/^http:/i, 'https:'));   // بدون بروكسي: نجرّب https فقط، لأن http ممنوع داخل موقع https
+      } else res.push(x);
+    });
+    return res.filter(function (x, i) { return res.indexOf(x) === i; });
+  }
+  function arm(ms, g) { clearTimeout(watch); watch = setTimeout(function () { fail(g); }, ms); }
+  function destroyEngines() {
+    active = false; clearTimeout(watch);
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    if (mp) { try { mp.pause(); mp.unload(); mp.detachMediaElement(); mp.destroy(); } catch (e) {} mp = null; }
+    try { video.pause(); video.removeAttribute('src'); video.srcObject = null; video.load(); } catch (e) {}
+    quality.innerHTML = '<option value="-1">الجودة</option>'; quality.hidden = true;
+    $('spBig').classList.remove('on');
+  }
+  function attemptPlay(g) {
+    var p = video.play();
+    if (p && p.catch) p.catch(function (err) {
+      if (g !== gen) return;
+      if (err && err.name === 'NotAllowedError') { clearTimeout(watch); setLoading(false); setStatus(''); $('spBig').classList.add('on'); }
+    });
+  }
+  function fail(g) { if (g !== gen || !active) return; tryNext(g); }
+  function tryNext(g) {
+    if (g !== gen) return;
+    destroyEngines();
+    if (ci >= chain.length) return finalFail();
+    var c = chain[ci++], k = kindOf(c);
+    active = true; setLoading(true); hlsErr = 0;
+    if (k === 'hls') playHls(c, g); else if (k === 'ts') playTs(c, g); else playFile(c, g);
+  }
+  function finalFail() {
+    active = false; setLoading(false);
+    var msg = 'تعذّر تشغيل هذا المصدر. تأكد أن الرابط يعمل ثم اضغط «إعادة».';
+    if (mixed && !SIRAG_PROXY) msg = 'رابط هذه القناة يبدأ بـ http والموقع يعمل بـ https، وسفاري يمنع ذلك. اطلب من المزوّد رابط https، أو فعّل البروكسي (ملف worker-proxy.js).';
+    else if (/\.mkv(?:$|[?#])/i.test(list.urls[list.i] || '')) msg = 'صيغة MKV لا يدعمها سفاري على الآيفون. استخدم رابط MP4 أو m3u8.';
+    setStatus(msg, true); showControls(true);
+  }
+  function playHls(u, g) {
+    arm(15000, g);
+    if (video.canPlayType('application/vnd.apple.mpegurl')) { video.src = u; video.load(); attemptPlay(g); return; }
+    loadScript(HLS_JS, 'Hls', function (ok) {
+      if (g !== gen || !active) return;
+      if (!ok || !window.Hls || !window.Hls.isSupported()) return fail(g);
+      var H = window.Hls;
+      hls = new H({ enableWorker: true, lowLatencyMode: false, backBufferLength: 30, maxBufferLength: 30 });
+      hls.attachMedia(video);
+      hls.on(H.Events.MEDIA_ATTACHED, function () { hls.loadSource(u); });
+      hls.on(H.Events.MANIFEST_PARSED, function () {
+        quality.innerHTML = '<option value="-1">تلقائي</option>';
+        (hls.levels || []).forEach(function (lv, i) {
+          var o = document.createElement('option'); o.value = String(i);
+          o.textContent = lv.height ? lv.height + 'p' : Math.round((lv.bitrate || 0) / 1000) + 'k'; quality.appendChild(o);
+        });
+        quality.hidden = (hls.levels || []).length < 2;
+        attemptPlay(g);
+      });
+      hls.on(H.Events.ERROR, function (e, d) {
+        if (g !== gen || !d || !d.fatal) return;
+        if (d.type === H.ErrorTypes.NETWORK_ERROR && hlsErr++ < 2) { try { hls.startLoad(); } catch (x) {} }
+        else if (d.type === H.ErrorTypes.MEDIA_ERROR && hlsErr++ < 2) { try { hls.recoverMediaError(); } catch (x) { fail(g); } }
+        else fail(g);
+      });
+    });
+  }
+  function playTs(u, g) {
+    arm(15000, g);
+    loadScript(MPEGTS_JS, 'mpegts', function (ok) {
+      if (g !== gen || !active) return;
+      var M = window.mpegts;
+      if (!ok || !M || !M.getFeatureList || !M.getFeatureList().mseLivePlayback) return fail(g);
+      mp = M.createPlayer({ type: 'mpegts', isLive: live, url: u }, { enableWorker: false, liveBufferLatencyChasing: live, liveBufferLatencyMaxLatency: 8, liveBufferLatencyMinRemain: 2 });
+      mp.attachMediaElement(video);
+      mp.on(M.Events.ERROR, function () { fail(g); });
+      mp.load(); attemptPlay(g);
+    });
+  }
+  function playFile(u, g) { arm(20000, g); video.src = u; video.load(); attemptPlay(g); }
+
+  /* ---------- فتح البث والتنقل بين الحلقات ---------- */
+  function startAt(i) {
+    list.i = i;
+    $('spTitle').textContent = list.titles[i] || 'SIRAG TV';
+    gen++; var g = gen;
+    chain = chainFor(list.urls[i]); ci = 0;
+    setStatus('جاري الاتصال بالبث...'); setLoading(true); updateNav();
+    progress.value = '0'; $('spCur').textContent = '00:00'; $('spDur').textContent = '00:00';
+    root.classList.toggle('live', live);
+    tryNext(g);
+  }
+  function updateNav() {
+    var multi = list.urls.length > 1;
+    $('spPrev').hidden = !multi || list.i <= 0;
+    $('spNext').hidden = !multi || list.i >= list.urls.length - 1;
+    $('spEpsBtn').hidden = !multi;
+  }
+  function openList(urls, titles, idx, isLive) {
+    var ok = urls.length && urls.every(function (u) { return /^https?:\/\//i.test(u || ''); });
+    if (!ok) { toast('رابط البث غير صالح أو غير متوفر'); return; }
+    list = { urls: urls, titles: titles, i: idx || 0 }; live = !!isLive;
+    root.classList.add('active'); root.classList.remove('hide', 'locked');
+    document.body.style.overflow = 'hidden';
+    startAt(list.i); showControls();
+  }
+  function closePlayer() {
+    gen++; clearTimeout(hideTimer); destroyEngines(); setStatus(''); setLoading(false);
+    root.classList.remove('active', 'loading', 'hide', 'locked', 'rot', 'live'); $('spEps').classList.remove('open');
+    document.body.style.overflow = '';
+    try { if (wake) { wake.release(); wake = null; } } catch (e) {}
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+  }
+  function showControls(keep) {
+    root.classList.remove('hide'); clearTimeout(hideTimer);
+    if (!keep && !video.paused) hideTimer = setTimeout(function () { root.classList.add('hide'); }, 3800);
+  }
+  function requestWake() { try { if (navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(function (w) { wake = w; w.addEventListener('release', function () { wake = null; }); }).catch(function () {}); } catch (e) {} }
+
+  /* ---------- الأزرار ---------- */
+  $('spClose').onclick = closePlayer;
+  $('spPlay').onclick = $('spBig').onclick = function () { if (video.paused) attemptPlay(gen); else video.pause(); $('spBig').classList.remove('on'); showControls(); };
+  $('spBack').onclick = function () { video.currentTime = Math.max(0, video.currentTime - 10); showControls(); };
+  $('spFwd').onclick = function () { var d = isFinite(video.duration) ? video.duration : 1e9; video.currentTime = Math.min(d, video.currentTime + 10); showControls(); };
+  $('spPrev').onclick = function () { if (list.i > 0) startAt(list.i - 1); };
+  $('spNext').onclick = function () { if (list.i < list.urls.length - 1) startAt(list.i + 1); };
+  $('spMute').onclick = function () { video.muted = !video.muted; this.textContent = video.muted ? '🔇 مكتوم' : '🔊 الصوت'; showControls(); };
+  $('spReload').onclick = function () { if (list.urls.length) startAt(list.i); };
+  $('spAspect').onclick = function () {
+    var modes = ['contain', 'cover', 'fill'], names = ['ملائمة', 'ملء', 'تمديد'];
+    aspect = (aspect + 1) % 3; video.style.objectFit = modes[aspect]; this.textContent = 'الشاشة: ' + names[aspect]; showControls();
+  };
+  $('spLock').onclick = function () { root.classList.add('locked'); };
+  $('spUnlock').onclick = function () { root.classList.remove('locked'); showControls(); };
+  $('spRot').onclick = function () { root.classList.toggle('rot'); showControls(); };
+  $('spFull').onclick = function () {
     try {
-      if (root.requestFullscreen) root.requestFullscreen().catch(function(){ if(video.webkitEnterFullscreen)video.webkitEnterFullscreen(); });
+      if (video.webkitEnterFullscreen && !root.requestFullscreen) video.webkitEnterFullscreen();
+      else if (root.requestFullscreen) root.requestFullscreen().catch(function () { if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); });
       else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-    } catch(e) {}
+    } catch (e) {}
     showControls();
+  };
+  var pipOk = !!((video.webkitSupportsPresentationMode && video.webkitSupportsPresentationMode('picture-in-picture')) || (document.pictureInPictureEnabled && video.requestPictureInPicture));
+  if (!pipOk) $('spPip').hidden = true;
+  $('spPip').onclick = function () {
+    try {
+      if (video.webkitSetPresentationMode && video.webkitSupportsPresentationMode && video.webkitSupportsPresentationMode('picture-in-picture'))
+        video.webkitSetPresentationMode(video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture');
+      else if (document.pictureInPictureElement) document.exitPictureInPicture();
+      else video.requestPictureInPicture();
+    } catch (e) { toast('الصورة داخل الصورة غير متاحة'); }
+  };
+  quality.onchange = function () { if (hls) hls.currentLevel = Number(this.value); };
+  $('spEpsBtn').onclick = function () {
+    $('spEpsList').innerHTML = list.titles.map(function (t, i) {
+      return '<button type="button" class="sp-ep' + (i === list.i ? ' cur' : '') + '" data-i="' + i + '"></button>';
+    }).join('');
+    Array.prototype.forEach.call($('spEpsList').children, function (b, i) { b.textContent = list.titles[i] || ('الحلقة ' + (i + 1)); });
+    $('spEps').classList.add('open');
+  };
+  $('spEps').onclick = function (e) {
+    var b = e.target.closest && e.target.closest('.sp-ep');
+    if (b) startAt(+b.getAttribute('data-i'));
+    if (b || e.target === this) this.classList.remove('open');
+  };
+  progress.addEventListener('input', function () { if (isFinite(video.duration) && video.duration > 0) video.currentTime = Number(this.value) / 1000 * video.duration; });
+  $('spStatus').addEventListener('click', function () {});
+  video.addEventListener('click', function () { if (root.classList.contains('locked')) return; if (root.classList.contains('hide')) showControls(); else root.classList.add('hide'); });
+  root.addEventListener('touchstart', function () { if (!root.classList.contains('locked')) showControls(); }, { passive: true });
+
+  /* ---------- أحداث الفيديو ---------- */
+  video.addEventListener('playing', function () {
+    clearTimeout(watch); setLoading(false); setStatus(''); $('spBig').classList.remove('on');
+    $('spPlay').textContent = 'Ⅱ'; showControls(); requestWake();
   });
-  progress.addEventListener('input', function(){
-    if (!isLive && isFinite(video.duration) && video.duration > 0) video.currentTime = (Number(this.value)/1000)*video.duration;
+  video.addEventListener('pause', function () { $('spPlay').textContent = '▶'; root.classList.remove('hide'); });
+  video.addEventListener('waiting', function () { if (active) { setLoading(true); } });
+  video.addEventListener('stalled', function () { if (active && !video.paused) setStatus('الاتصال بطيء، ننتظر وصول البيانات...'); });
+  video.addEventListener('loadedmetadata', function () {
+    if (video.duration === Infinity) { live = true; root.classList.add('live'); }
+    else if (isFinite(video.duration)) $('spDur').textContent = fmt(video.duration);
   });
-  video.addEventListener('timeupdate', function(){
-    if (!isLive && isFinite(video.duration) && video.duration > 0) {
-      progress.value = String(Math.round(video.currentTime/video.duration*1000));
-      document.getElementById('spCurrent').textContent = fmt(video.currentTime);
-      document.getElementById('spDuration').textContent = fmt(video.duration);
+  video.addEventListener('timeupdate', function () {
+    if (!live && isFinite(video.duration) && video.duration > 0) {
+      progress.value = String(Math.round(video.currentTime / video.duration * 1000));
+      $('spCur').textContent = fmt(video.currentTime); $('spDur').textContent = fmt(video.duration);
     }
   });
-  video.addEventListener('loadedmetadata', function(){
-    setLoading(false);
-    if (!isLive && isFinite(video.duration)) document.getElementById('spDuration').textContent = fmt(video.duration);
+  video.addEventListener('ended', function () {
+    if (!live && list.i < list.urls.length - 1) startAt(list.i + 1);   // الحلقة التالية تلقائياً
+    else { $('spPlay').textContent = '▶'; showControls(true); }
   });
-  video.addEventListener('playing', function(){setLoading(false);setStatus('');document.getElementById('spPlay').textContent='Ⅱ';showControls();});
-  video.addEventListener('pause', function(){document.getElementById('spPlay').textContent='▶';root.classList.remove('hide-controls');});
-  video.addEventListener('waiting', function(){setLoading(true);setStatus('جاري تحميل البث...');});
-  video.addEventListener('stalled', function(){setLoading(true);setStatus('الاتصال بطيء، ننتظر وصول البيانات...');});
-  video.addEventListener('error', function(){
-    setLoading(false);
-    if (currentUrl) setStatus('تعذّر تشغيل المصدر. تأكد أن الرابط يعمل وأن الخادم يسمح بالتشغيل من الموقع.', true);
-  });
-  root.addEventListener('mousemove', showControls);
-  root.addEventListener('touchstart', showControls, {passive:true});
-  document.addEventListener('keydown', function(e){
+  video.addEventListener('error', function () { if (active) fail(gen); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && root.classList.contains('active') && !video.paused) requestWake(); });
+  document.addEventListener('keydown', function (e) {
     if (!root.classList.contains('active')) return;
     if (e.key === 'Escape') closePlayer();
-    if (e.key === ' ' && !/INPUT|SELECT/.test(document.activeElement.tagName)) {e.preventDefault();if(video.paused)video.play();else video.pause();}
+    if (e.key === ' ') { e.preventDefault(); if (video.paused) attemptPlay(gen); else video.pause(); }
   });
 
-  /* الجسر الأصلي يبقى للتطبيق إذا كان مثبتاً، أما الموقع فيستخدم SIRAG PLAYER */
-  var isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  window.SiragOpenStream = function(url, title, isVod) {
-    if (!url || !/^https?:\/\//i.test(url)) { showMessage('رابط البث غير صالح أو غير متوفر'); return; }
+  /* ---------- الواجهة العامة للموقع ---------- */
+  window.SiragOpenStream = function (url, title, isVod) {
+    if (!url || !/^https?:\/\//i.test(url)) { toast('رابط البث غير صالح أو غير متوفر'); return; }
     var N = window.SiragNative;
     if (N && isVod && N.playVod) { N.playVod(url, title || ''); return; }
     if (N && N.play) { N.play(url, title || ''); return; }
-    openPlayer(url, title || '');
+    openList([url], [title || 'SIRAG TV'], 0, !isVod);
   };
-  document.addEventListener('click', function(e) {
+  window.SiragOpenPlaylist = function (urls, titles, index) {
+    var N = window.SiragNative;
+    if (N && N.playSeries) { N.playSeries(JSON.stringify(urls), JSON.stringify(titles), index); return; }
+    openList(urls, titles, index, false);
+  };
+  document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-stream], a[href^="go:"]');
     if (!a) return;
     e.preventDefault();
-    if (!a.hasAttribute('data-stream')) { showMessage('هذه القناة لا تحتوي على رابط بث مباشر في بيانات الأدمن'); return; }
-    var raw = a.getAttribute('data-stream') || '', url = raw;
-    try { url = decodeURIComponent(raw); } catch(err) {}
-    var rawTitle = a.getAttribute('data-title') || '', title = rawTitle;
-    try { title = decodeURIComponent(rawTitle); } catch(err) {}
+    if (!a.hasAttribute('data-stream')) { toast('هذه القناة لا تحتوي على رابط بث مباشر في بيانات الأدمن'); return; }
+    var raw = a.getAttribute('data-stream') || '', url = raw, t = a.getAttribute('data-title') || '', title = t;
+    try { url = decodeURIComponent(raw); } catch (err) {}
+    try { title = decodeURIComponent(t); } catch (err) {}
     window.SiragOpenStream(url, title, a.hasAttribute('data-vod'));
   }, true);
 })();
 </script>
+<script>
 /* ===== قسم الأفلام والمسلسلات: يقرأ من قاعدة sirag_lib ويشغّل عبر المشغل الأصلي ===== */
 (function () {
   var DB = 'https://sirag-live-default-rtdb.firebaseio.com/sirag_lib', KEY = 'sirag_lib_cache';
@@ -1512,6 +1635,19 @@ initMatches();
     var a = document.createElement('a'); a.href = '#'; a.style.display = 'none';
     a.setAttribute('data-vod', '1'); a.setAttribute('data-stream', enc(url)); a.setAttribute('data-title', enc(title)); document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
   }
+  /* تشغيل حلقة مع بقية الحلقات حتى ينتقل المشاهد بينها داخل المشغّل بدون خروج */
+  function playEpisodes(it, ep) {
+    var all = it.episodes ? Object.keys(it.episodes).map(function (k) { return it.episodes[k]; }).filter(function (x) { return x && x.u; }) : [];
+    var seasons = [];
+    all.forEach(function (x) { x.s = +x.s || 1; if (seasons.indexOf(x.s) < 0) seasons.push(x.s); });
+    seasons.sort(function (a, b) { return a - b; });
+    var ord = [];
+    seasons.forEach(function (s) { all.forEach(function (x) { if (x.s === s) ord.push(x); }); });
+    var idx = ord.indexOf(ep);
+    if (window.SiragOpenPlaylist && idx >= 0 && ord.length > 1) {
+      window.SiragOpenPlaylist(ord.map(function (x) { return x.u; }), ord.map(function (x) { return it.title + ' - ' + x.t; }), idx);
+    } else playUrl(ep.u, it.title + ' - ' + ep.t);
+  }
   function closeSheet() { sheet.classList.remove('open'); document.body.style.overflow = ''; }
   function openItem(id) {
     var it = items.filter(function (x) { return x.id === id; })[0]; if (!it) return;
@@ -1533,7 +1669,7 @@ initMatches();
         body.innerHTML = head + (seasons.length > 1 ? '<div class="vod-seasons">' + seasons.map(function (s) { return '<button data-s="' + s + '"' + (s === cur ? ' class="on"' : '') + '>الموسم ' + s + '</button>'; }).join('') + '</div>' : '') +
           (eps.filter(function (e) { return e.s === cur; }).map(function (e, i) { return '<button class="vod-ep" data-i="' + eps.indexOf(e) + '"><span>' + esc(e.t) + '</span><span>▶</span></button>'; }).join('') || '<div class="vod-empty">ما توجد حلقات بعد</div>');
         Array.prototype.forEach.call(body.querySelectorAll('.vod-seasons button'), function (b) { b.onclick = function () { cur = +b.getAttribute('data-s'); draw(); }; });
-        Array.prototype.forEach.call(body.querySelectorAll('.vod-ep'), function (b) { b.onclick = function () { var e = eps[+b.getAttribute('data-i')]; closeSheet(); playUrl(e.u, it.title + ' - ' + e.t); }; });
+        Array.prototype.forEach.call(body.querySelectorAll('.vod-ep'), function (b) { b.onclick = function () { var e = eps[+b.getAttribute('data-i')]; closeSheet(); playEpisodes(it, e); }; });
       };
       draw();
     }
